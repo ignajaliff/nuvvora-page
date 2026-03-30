@@ -123,6 +123,7 @@ const KristalinaCase = () => {
                   width={800}
                   height={600}
                   className="w-full h-full object-contain"
+                  priority
                 />
                 
                 {/* Navigation Arrows */}

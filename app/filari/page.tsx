@@ -125,6 +125,7 @@ const FilariCase = () => {
                   width={800}
                   height={600}
                   className="w-full h-full object-contain"
+                  priority
                 />
 
                 <button
@@ -342,26 +343,30 @@ const FilariCase = () => {
             className="max-w-5xl mx-auto mb-20"
           >
             <div className="border border-gray-200 rounded-xl p-8 bg-white/40 shadow-sm">
-              <h2 className="text-3xl font-bold text-gray-900 mb-6 border-b border-gray-200 pb-4">Impacto</h2>
+              <h2 className="text-3xl font-bold text-[#1E1E20] mb-6 border-b border-gray-200 pb-4">Impacto</h2>
               <div className="grid md:grid-cols-3 gap-6">
-                <div className="border-l-4 border-gray-900 pl-4">
-                  <p className="text-5xl font-bold text-gray-900 mb-2">+40 h</p>
+                <div className="border-l-4 border-[#1E1E20] pl-4">
+                  <p className="text-5xl font-bold text-[#1E1E20] mb-2">+40 h</p>
                   <p className="text-gray-600 uppercase tracking-wider text-sm">Ahorro semanal</p>
                 </div>
                 <div className="border-l-4 border-gray-700 pl-4">
-                  <p className="text-5xl font-bold text-gray-900 mb-2">0</p>
+                  <p className="text-5xl font-bold text-[#1E1E20] mb-2">0</p>
                   <p className="text-gray-600 uppercase tracking-wider text-sm">Documentos perdidos</p>
                 </div>
-                <div className="border-l-4 border-gray-900 pl-4">
-                  <p className="text-5xl font-bold text-gray-900 mb-2">150+</p>
+                <div className="border-l-4 border-[#1E1E20] pl-4">
+                  <p className="text-5xl font-bold text-[#1E1E20] mb-2">150+</p>
                   <p className="text-gray-600 uppercase tracking-wider text-sm">Usuarios activos</p>
                 </div>
                 <div className="border-l-4 border-gray-700 pl-4">
-                  <p className="text-5xl font-bold text-gray-900 mb-2">10+</p>
+                  <p className="text-5xl font-bold text-[#1E1E20] mb-2">10+</p>
                   <p className="text-gray-600 uppercase tracking-wider text-sm">Procesos automatizados</p>
                 </div>
-                <div className="border-l-4 border-gray-900 pl-4">
-                  <p className="text-5xl font-bold text-gray-900 mb-2">Escalable</p>
+                <div className="border-l-4 border-[#1E1E20] pl-4 col-span-1 md:col-span-2 lg:col-span-1">
+                  <p className="text-5xl font-bold text-[#1E1E20] mb-2">Total</p>
+                  <p className="text-gray-600 uppercase tracking-wider text-sm">Control real de proyectos</p>
+                </div>
+                <div className="border-l-4 border-gray-900 pl-4 col-span-1 md:col-span-3">
+                  <p className="text-5xl font-bold text-[#1E1E20] mb-2">Escalable</p>
                   <p className="text-gray-600 uppercase tracking-wider text-sm">Nuevos proyectos sin reestructurar</p>
                 </div>
               </div>

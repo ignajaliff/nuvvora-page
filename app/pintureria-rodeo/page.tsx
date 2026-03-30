@@ -46,7 +46,7 @@ const PintureriaRodeoCase = () => {
     {
       image: "/images/converzacionesrodeo.png",
       title: "Atención al cliente centralizada",
-      description: "Chat en tiempo real con chatbot y opcion de tomar el control manual cuando es necesario"
+      description: "Chat en tiempo real con chatbot y opción de tomar el control manual cuando es necesario."
     }
     
   ];
@@ -139,6 +139,7 @@ const PintureriaRodeoCase = () => {
                   width={800}
                   height={600}
                   className="w-full h-full object-contain"
+                  priority
                 />
                 
                 {/* Navigation Arrows */}
