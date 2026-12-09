@@ -2,51 +2,269 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222.2 84% 4.9%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222.2 84% 4.9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-  }
+/* Estilos base y piezas del sistema visual. Los valores salen de app/tokens.css. */
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
-html { scroll-behavior: smooth; }
+/* Fila de clientes: los logos pasan uno detrás de otro, sin cortes.
+   La lista va duplicada y se desplaza la mitad de su ancho, así la vuelta empalma sola.
+   Se frena al pasar el mouse. Los bordes se desvanecen para que los logos no aparezcan cortados. */
+@keyframes carrusel-clientes {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.carrusel-clientes {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.carrusel-clientes__lista {
+  animation: carrusel-clientes var(--carrusel-duracion) linear infinite;
+}
+
+.carrusel-clientes:hover .carrusel-clientes__lista {
+  animation-play-state: paused;
+}
+
+/* Si la persona pidió menos movimiento (ajuste del sistema operativo): sin animación.
+   Los logos quedan en una sola fila que se recorre deslizando, así la franja sigue siendo baja. */
+@media (prefers-reduced-motion: reduce) {
+  .carrusel-clientes {
+    mask-image: none;
+    -webkit-mask-image: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .carrusel-clientes::-webkit-scrollbar {
+    display: none;
+  }
+  .carrusel-clientes__lista {
+    animation: none;
+  }
+  .carrusel-clientes__lista > [aria-hidden="true"] {
+    display: none;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: var(--weight-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: var(--weight-heading);
+    color: var(--color-text);
+  }
+
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+
+  strong,
+  b {
+    font-weight: var(--weight-emphasis);
+  }
+
+  ::selection {
+    background: var(--color-brand-light);
+    color: var(--color-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ---------- Estructura ---------- */
+  .contenedor {
+    width: 100%;
+    max-width: calc(var(--container-max) + 2 * var(--container-padding));
+    margin-inline: auto;
+    padding-inline: var(--container-padding);
+  }
+
+  .seccion {
+    padding-block: var(--space-section);
+    background: var(--color-bg);
+    scroll-margin-top: var(--nav-height);
+  }
+
+  .seccion--alt {
+    background: var(--color-bg-alt);
+  }
+
+  /* ---------- Texto ---------- */
+  .parrafo {
+    max-width: var(--measure);
+  }
+
+  .texto-secundario {
+    color: var(--color-text-secondary);
+  }
+
+  .texto-chico {
+    font-size: var(--text-small);
+    line-height: 1.55;
+  }
+
+  .enfasis {
+    font-weight: var(--weight-emphasis);
+    color: var(--color-text);
+  }
+
+  /* Etiqueta: IBM Plex Mono, mayúsculas, color de marca */
+  .etiqueta {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+
+  .etiqueta--neutra {
+    color: var(--color-text-secondary);
+  }
+
+  .etiqueta--fondo {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: var(--radius-tag);
+    background: var(--color-brand-light);
+  }
+
+  /* Cifras y precios: IBM Plex Mono */
+  .cifra {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .enlace {
+    color: var(--color-brand-dark);
+    font-weight: var(--weight-emphasis);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .enlace:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* ---------- Tarjetas ---------- */
+  .tarjeta {
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .icono-caja {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-tag);
+    background: var(--color-brand-light);
+    color: var(--color-brand-dark);
+  }
+
+  /* ---------- Botones ---------- */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-button);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: var(--weight-button);
+    line-height: 1.25;
+    text-align: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .boton--principal {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+
+  .boton--principal:hover {
+    background: var(--color-brand-dark);
+  }
+
+  .boton--secundario {
+    background: var(--color-bg);
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .boton--secundario:hover {
+    border-color: var(--color-text);
+  }
+
+  .boton--chico {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  .boton--grande {
+    min-height: 56px;
+    padding: 16px 32px;
+    font-size: 17px;
+  }
+
+  /* Botón cuadrado solo con ícono */
+  .boton--icono {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+}

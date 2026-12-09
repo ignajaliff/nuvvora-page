@@ -43,7 +43,7 @@ Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 │   └── LandingPage.tsx
 ├── public/
 │   └── images/
-│       ├── kristalina-logo.png
+│       ├── kristalina_logo.png
 │       └── cliente-photo.jpg
 ├── package.json
 ├── tailwind.config.ts
@@ -55,7 +55,7 @@ Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 Para que las imágenes se muestren correctamente en la sección de proyectos, necesitas agregar las siguientes imágenes en la carpeta `public/images/`:
 
 1. **cliente-photo.jpg**: Foto del cliente (la primera imagen que compartiste)
-2. **kristalina-logo.png**: Logo de Kristalina (la segunda imagen que compartiste)
+2. **kristalina_logo.png**: Logo de Kristalina (la segunda imagen que compartiste)
 
 Una vez que agregues estas imágenes, se mostrarán automáticamente en el primer proyecto.
 

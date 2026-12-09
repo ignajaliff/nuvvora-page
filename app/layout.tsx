@@ -1,20 +1,23 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Anton, IBM_Plex_Mono, Inter } from 'next/font/google'
+import './tokens.css'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'] })
+// Tipografía del sistema (Google Fonts). Expone la variable que usa app/tokens.css.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+// Solo para las comillas grandes de las citas de clientes (trazo cuadrado).
+const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-anton', display: 'swap' })
+// Solo para el rótulo de la fila de clientes, debajo de la cabecera.
+const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: '500', variable: '--font-plex-mono', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'Nuvvora - Agencia de Software',
-  description: 'Desarrollamos soluciones de software innovadoras para tu empresa',
-  // ICONOS: pega aquí las rutas de tus imágenes en public/images
-  // Ejemplos:
-  //   icon: '/images/favicon-32.png'
-  //   apple: '/images/apple-icon-180.png'
+  title: 'Nuvvora — Tu negocio funcionando, aunque vos no estés encima',
+  description:
+    'Armamos el sistema de tu empresa a medida, sin cobrarte el desarrollo. Desde 350 USD al mes, con desarrollo, servidor, soporte y ajustes incluidos.',
   icons: {
-    icon: '/images/iconnuvv.png', // reemplaza por tu archivo en public/images
+    icon: '/images/iconnuvv.png',
     shortcut: '/images/iconnuvv.png',
-    apple: '/images/iconnuvv.png', // opcional (recomendado 180x180)
+    apple: '/images/iconnuvv.png',
   },
 }
 
@@ -24,9 +27,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="es">
-      <body className={inter.className}>{children}</body>
+    <html lang="es" className={`${inter.variable} ${anton.variable} ${plexMono.variable}`}>
+      <body>{children}</body>
     </html>
   )
 }
-
