@@ -1,0 +1,89 @@
+/* ==========================================================================
+   SISTEMA VISUAL DE NUVVORA
+   Todo lo ajustable del sitio está en este archivo: colores, tipografías,
+   tamaños de texto, radios y espacios. El resto del código solo usa estas
+   variables (ver tailwind.config.ts y app/globals.css).
+   Las fuentes se descargan en app/layout.tsx.
+   ========================================================================== */
+
+:root {
+  /* ---------- Color de marca: único color de acento ---------- */
+  --color-brand: #026eff;        /* color principal de Nuvvora: botones, etiquetas, tildes, fila resaltada */
+  --color-brand-dark: #0058cc;   /* versión oscura: hover y enlaces */
+  --color-brand-light: #f0f6ff;  /* versión muy clara: fondo de etiquetas y de la fila resaltada */
+  --color-on-brand: #ffffff;     /* texto sobre el color de marca */
+
+  /* ---------- Neutros ---------- */
+  --color-text: #141a21;
+  --color-text-secondary: #637381;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f4f6f8;                         /* fondo alternado de secciones */
+  --color-border: rgb(145 158 171 / 0.32);         /* #919eab al 32 % */
+  --color-border-strong: rgb(145 158 171 / 0.4);   /* #919eab al 40 % */
+  --border-width: 1px;
+
+  /* ---------- Estados ---------- */
+  --color-success: #118d57;
+  --color-error: #b71d18;
+
+  /* ---------- Tipografías ---------- */
+  /* Todo el sitio usa una sola tipografía, Inter. Las tres variables quedan separadas por si se quiere
+     volver a distinguir títulos, texto y etiquetas más adelante. */
+  --font-heading: var(--font-inter), system-ui, sans-serif;  /* títulos */
+  --font-body: var(--font-inter), system-ui, sans-serif;     /* texto general */
+  --font-mono: var(--font-inter), system-ui, sans-serif;     /* etiquetas, cifras y precios */
+  --font-cita: var(--font-anton), Impact, sans-serif;        /* excepción: las comillas de las citas */
+  --font-rotulo: var(--font-plex-mono), ui-monospace, monospace; /* excepción: rótulo de la fila de clientes */
+
+  --weight-heading: 600;
+  --weight-body: 400;
+  --weight-emphasis: 500;
+  --weight-button: 600;
+
+  /* ---------- Escala de texto (celular) ---------- */
+  --text-h1: 28px;
+  --text-h2: 21px;
+  --text-h3: 20px;
+  --text-body: 16px;
+  --text-small: 14px;
+  --text-label: 12px;
+
+  --leading-h1: 1.1;
+  --leading-h2: 1.2;
+  --leading-h3: 1.3;
+  --leading-body: 1.6;
+
+  --tracking-h1: -0.03em;
+  --tracking-h2: -0.02em;
+  --tracking-h3: -0.02em;
+  --tracking-label: 0.08em;
+
+  /* ---------- Formas ---------- */
+  --radius-tag: 4px;     /* etiquetas, campos e íconos */
+  --radius-button: 8px;  /* botones */
+  --radius-card: 0px;    /* tarjetas: rectas. Poné 8px para redondearlas todas */
+
+  /* ---------- Espacios ---------- */
+  --space-section: 64px;       /* aire arriba y abajo de cada sección */
+  --carrusel-duracion: 45s;    /* lo que tarda la fila de clientes en dar una vuelta completa */
+  --container-max: 1200px;     /* ancho máximo del contenido */
+  --container-padding: 20px;   /* margen lateral */
+  --measure: 640px;            /* ancho máximo de los párrafos */
+  --nav-height: 64px;          /* alto del menú superior */
+}
+
+/* ---------- Escritorio ---------- */
+@media (min-width: 768px) {
+  :root {
+    --text-h1: 56px;
+    --text-h2: 36px;
+    --text-h3: 22px;
+    --text-body: 17px;
+    --text-small: 15px;
+    --text-label: 13px;
+
+    --space-section: 112px;
+    --container-padding: 32px;
+    --nav-height: 72px;
+  }
+}

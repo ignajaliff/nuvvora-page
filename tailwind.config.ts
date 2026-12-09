@@ -1,5 +1,6 @@
 import type { Config } from 'tailwindcss'
 
+// Los valores salen de las variables de app/tokens.css: para ajustar el sistema, editá ese archivo.
 const config: Config = {
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -9,49 +10,53 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+        ink: {
+          DEFAULT: 'var(--color-text)',
+          soft: 'var(--color-text-secondary)',
         },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+        surface: {
+          DEFAULT: 'var(--color-bg)',
+          alt: 'var(--color-bg-alt)',
         },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+        line: {
+          DEFAULT: 'var(--color-border)',
+          strong: 'var(--color-border-strong)',
         },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+        brand: {
+          DEFAULT: 'var(--color-brand)',
+          dark: 'var(--color-brand-dark)',
+          light: 'var(--color-brand-light)',
         },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        success: 'var(--color-success)',
+        error: 'var(--color-error)',
+      },
+      fontFamily: {
+        sans: ['var(--font-body)'],
+        heading: ['var(--font-heading)'],
+        mono: ['var(--font-mono)'],
+        cita: ['var(--font-cita)'],
+        rotulo: ['var(--font-rotulo)'],
+      },
+      fontSize: {
+        h1: ['var(--text-h1)', { lineHeight: 'var(--leading-h1)', letterSpacing: 'var(--tracking-h1)' }],
+        h2: ['var(--text-h2)', { lineHeight: 'var(--leading-h2)', letterSpacing: 'var(--tracking-h2)' }],
+        h3: ['var(--text-h3)', { lineHeight: 'var(--leading-h3)', letterSpacing: 'var(--tracking-h3)' }],
+        body: ['var(--text-body)', { lineHeight: 'var(--leading-body)' }],
+        small: ['var(--text-small)', { lineHeight: '1.55' }],
+        label: ['var(--text-label)', { lineHeight: '1.5', letterSpacing: 'var(--tracking-label)' }],
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        tag: 'var(--radius-tag)',
+        btn: 'var(--radius-button)',
+        card: 'var(--radius-card)',
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic':
-          'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+      maxWidth: {
+        content: 'var(--container-max)',
+        measure: 'var(--measure)',
+      },
+      spacing: {
+        section: 'var(--space-section)',
+        nav: 'var(--nav-height)',
       },
     },
   },

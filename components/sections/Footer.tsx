@@ -1,53 +1,62 @@
-"use client";
-
-import { Phone } from "lucide-react";
+import Link from "next/link";
+import { MessageCircle, Phone } from "lucide-react";
+import { NAV_ITEMS, WHATSAPP_DEMO_URL, WHATSAPP_NUMBER } from "@/lib/site";
 
 export const Footer = () => {
   return (
-    <footer className="py-20 border-t border-[#141416]/5 text-[#141416]">
-      <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-4 gap-12 mb-16">
+    <footer className="border-t border-line bg-surface-alt py-14 md:py-20">
+      <div className="contenedor">
+        <div className="grid gap-10 md:grid-cols-4 md:gap-12">
           <div className="md:col-span-2">
-            <h3 className="text-2xl font-light text-[#141416] mb-4 tracking-tighter">Nuvvora</h3>
-            <p className="max-w-sm text-lg font-medium text-[#141416]/70">
-              Sistemas de gestión empresarial a medida que transforman operaciones tradicionales en negocios eficientes.
+            <h3>Nuvvora</h3>
+            <p className="texto-secundario mt-3 max-w-sm">
+              Consultoría y desarrollo de sistemas a medida, por una mensualidad.
             </p>
           </div>
           <div>
-            <h4 className="text-[#141416] font-semibold mb-6">Navegación</h4>
-            <ul className="space-y-4">
-              {["Inicio", "Quiénes somos", "Casos de éxito", "Cómo trabajamos"].map((link, i) => (
-                <li key={i}>
-                  <button 
-                    onClick={() => {
-                      const id = ["inicio", "features", "projects", "work"][i];
-                      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="hover:font-bold transition-all"
-                  >
-                    {link}
-                  </button>
+            <h4 className="etiqueta etiqueta--neutra mb-4">Navegación</h4>
+            <ul className="space-y-3">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a href={`/#${item.id}`} className="texto-chico text-ink transition-colors hover:text-brand-dark">
+                    {item.label}
+                  </a>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="text-[#141416] font-semibold mb-6">Contacto</h4>
-            <div className="space-y-4">
-              <a href="tel:+5492615754512" className="flex items-center gap-3 hover:opacity-70 transition-all font-medium">
-                <Phone className="w-5 h-5" />
-                +54 9 2615754512
+            <h4 className="etiqueta etiqueta--neutra mb-4">Contacto</h4>
+            <div className="space-y-3">
+              <a
+                href={WHATSAPP_DEMO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="texto-chico flex items-center gap-3 text-ink transition-colors hover:text-brand-dark"
+              >
+                <MessageCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                WhatsApp
               </a>
-
+              <a
+                href={`tel:+${WHATSAPP_NUMBER}`}
+                className="texto-chico flex items-center gap-3 text-ink transition-colors hover:text-brand-dark"
+              >
+                <Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                +54 9 261 575 4512
+              </a>
             </div>
           </div>
         </div>
-        
-        <div className="pt-8 border-t border-[#141416]/5 flex flex-col md:flex-row justify-between items-center gap-4 text-sm font-medium text-[#141416]/50">
+
+        <div className="texto-chico texto-secundario mt-12 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 md:flex-row">
           <p>© {new Date().getFullYear()} Nuvvora. Todos los derechos reservados.</p>
           <div className="flex gap-8">
-            <a href="#" className="hover:underline">Privacidad</a>
-            <a href="#" className="hover:underline">Términos</a>
+            <Link href="/privacidad" className="transition-colors hover:text-ink">
+              Privacidad
+            </Link>
+            <Link href="/terminos" className="transition-colors hover:text-ink">
+              Términos
+            </Link>
           </div>
         </div>
       </div>

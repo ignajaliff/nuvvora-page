@@ -1,368 +1,208 @@
 "use client";
 
-import { useState, useEffect } from "react";
+// Cabecera: texto a la izquierda y la factura de ejemplo a la derecha; debajo, la fila de clientes.
+
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { Reveal, WhatsAppButton } from "@/components/ui/section";
 
-import {
-  LifeBuoy,
-  Palette,
-  Server,
-  Key,
-  Code2,
-  Menu,
-  X
-} from "lucide-react";
+const beneficios = [
+  {
+    titulo: "Menos costos",
+    texto: "Automatizás las tareas manuales y tu equipo hace más con la misma gente.",
+  },
+  {
+    titulo: "Más ingresos",
+    texto: "Respondés más rápido, cometés menos errores y no se te escapan oportunidades.",
+  },
+  {
+    titulo: "Crecés sin desorden",
+    texto: "Sumás gente, locales o procesos, y el sistema crece con tu empresa.",
+  },
+];
 
-function NavItem({ label, targetId, isScrolled }: { label: string; targetId?: string; isScrolled: boolean }) {
-  const [isHovered, setIsHovered] = useState(false);
+// Cada fila: cuándo, título y línea chica (los dos opcionales) y monto.
+// La fila resaltada con el color de marca es la primera cuota. Los montos en cero se muestran en gris.
+const SIN_COSTO = "0,00 USD";
+const filasFactura: { cuando: string; titulo?: string; detalle?: string; monto: string; destacada?: boolean }[] = [
+  { cuando: "Antes de empezar", detalle: "Charla, reconocimiento y demo con tu problema", monto: SIN_COSTO },
+  {
+    cuando: "Semana 1",
+    titulo: "Consultoría: ordenamos tus procesos",
+    detalle: "Reunión con vos y tu equipo",
+    monto: SIN_COSTO,
+  },
+  {
+    cuando: "Semana 2",
+    titulo: "Desarrollo y puesta en marcha",
+    detalle: "Construcción, carga de tus datos y capacitación",
+    monto: "500,00 USD",
+  },
+  {
+    cuando: "Semana 3",
+    titulo: "Ya tenés tu sistema operativo con tu equipo usándolo",
+    monto: "350,00 USD",
+    destacada: true,
+  },
+  {
+    cuando: "Desde el segundo mes",
+    titulo: "Cuota mensual",
+    detalle: "Servidor, soporte y ajustes incluidos",
+    monto: "350,00 USD",
+  },
+];
 
-  const handleClick = () => {
-    if (targetId) {
-      const el = document.getElementById(targetId);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
+// Logos de clientes en gris. El filtro depende de cómo viene cada archivo:
+const SILUETA = "brightness-0 opacity-50"; // fondo transparente: se pasa a silueta gris
+const GRISES = "grayscale opacity-60"; // fondo blanco: se pasa a escala de grises
+// La altura de cada logo compensa el margen propio del archivo, para que todos se lean parecido.
+const clientes = [
+  { nombre: "Aconcagua", logo: "/images/aconcagua_logo.png", ancho: 490, alto: 131, clase: cn("h-7", SILUETA) },
+  { nombre: "Filari", logo: "/images/filari_logo.png", ancho: 3158, alto: 1748, clase: cn("h-9", GRISES) },
+  // Rodeo es un recuadro con letras blancas: en gris sigue siendo un recuadro.
+  { nombre: "Pinturería Rodeo", logo: "/images/rodeo_logo.png", ancho: 2535, alto: 1099, clase: "h-8 grayscale opacity-50" },
+  { nombre: "Kristalina", logo: "/images/kristalina_logo.png", ancho: 1443, alto: 436, clase: cn("h-7", GRISES) },
+  { nombre: "Lash House", logo: "/images/lashhouse_logo.png", ancho: 500, alto: 500, clase: cn("h-16", SILUETA) },
+  { nombre: "Eccotap", logo: "/images/eccotap_logo.png", ancho: 1992, alto: 620, clase: cn("h-7", SILUETA) },
+  { nombre: "Pragma Controllers", logo: "/images/pragmacontrollers_logo.png", ancho: 790, alto: 300, clase: cn("h-10", SILUETA) },
+  { nombre: "Zimiento", logo: "/images/zimiento_logo.png", ancho: 500, alto: 500, clase: cn("h-14", SILUETA) },
+  { nombre: "Hell's Burger", logo: "/images/hells_logo.png", ancho: 1258, alto: 722, clase: cn("h-10", SILUETA) },
+  { nombre: "Full Box", logo: "/images/fullbox_logo.png", ancho: 1200, alto: 827, clase: cn("h-11", SILUETA) },
+  { nombre: "La Vid Club", logo: "/images/clubvid_logo.png", ancho: 1200, alto: 600, clase: cn("h-12", SILUETA) },
+];
 
+/** Factura de ejemplo: fondo blanco, borde fino, montos a la derecha. */
+function Factura() {
   return (
-    <button
-      onClick={handleClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={cn(
-        "relative flex items-center text-sm font-medium transition-all duration-300",
-        isScrolled ? "text-[#141416]" : "text-[#141416]/90"
-      )}
-    >
-      <span className="relative z-10">{label}</span>
-      {isHovered && (
-        <motion.div
-          layoutId="navHeader"
-          className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full"
-          style={{ backgroundImage: 'linear-gradient(90deg, #508B95, #8589B8)' }}
-          initial={{ opacity: 0, scaleX: 0 }}
-          animate={{ opacity: 1, scaleX: 1 }}
-          exit={{ opacity: 0, scaleX: 0 }}
-        />
-      )}
-    </button>
+    <div className="tarjeta w-full p-5 md:p-8">
+      {/* En pantallas de menos de 360 px no entran lado a lado: ahí la etiqueta baja de línea. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 min-[360px]:flex-nowrap md:gap-3">
+        <h2 className="whitespace-nowrap text-[15px] font-semibold leading-snug md:text-[19px]">
+          Tus primeras 5 facturas
+        </h2>
+        <p className="etiqueta etiqueta--fondo flex-shrink-0 whitespace-nowrap px-1.5 text-[10px] md:px-2 md:text-label">
+          Modelo Nuvvora
+        </p>
+      </div>
+
+      {/* La lista sobresale un poco del texto para que el fondo de la fila resaltada tenga aire a los costados.
+          La primera y la última línea van en negro; las intermedias, en gris. */}
+      <ol className="-mx-3 mt-6 divide-y divide-line border-y border-ink md:-mx-4">
+        {filasFactura.map((f) => (
+          <li
+            key={f.cuando}
+            className={cn("flex items-center justify-between gap-4 px-3 py-4 md:px-4", f.destacada && "bg-brand-light")}
+          >
+            <div className="min-w-0">
+              {/* Mismo color y grosor que el título de la factura */}
+              <p className="text-[13px] font-semibold leading-snug text-ink md:text-[14px]">{f.cuando}</p>
+              {f.titulo && (
+                <p className={cn("mt-1 text-[13px] leading-snug md:text-[14px]", f.destacada ? "text-brand" : "text-ink")}>
+                  {f.titulo}
+                </p>
+              )}
+              {f.detalle && (
+                <p className={cn("mt-1 text-[12px] leading-snug md:text-[13px]", f.destacada ? "text-brand" : "text-ink-soft")}>
+                  {f.detalle}
+                </p>
+              )}
+            </div>
+            <p
+              className={cn(
+                "flex-shrink-0 whitespace-nowrap text-right text-[20px] font-semibold leading-none md:text-[24px]",
+                f.destacada ? "text-brand" : f.monto === SIN_COSTO ? "text-ink-soft" : "text-ink"
+              )}
+            >
+              {f.monto}
+            </p>
+          </li>
+        ))}
+      </ol>
+
+      <p className="mt-5 text-[12px] leading-relaxed text-ink-soft">
+        Si tu primer módulo no está funcionando en 3 semanas, te devolvemos la puesta en marcha.
+      </p>
+    </div>
   );
 }
 
 export const Hero = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const WHATSAPP_URL = "https://wa.me/5492615754512";
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
-    <div id="inicio" className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#F5F5F7]">
+    <>
+      <section id="inicio" className="bg-surface" style={{ scrollMarginTop: "var(--nav-height)" }}>
+        <div className="contenedor grid items-center gap-12 pb-section pt-10 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+          {/* Columna izquierda: texto */}
+          <div>
+            <p className="etiqueta mb-4 md:mb-5">Para dueños que quieren crecer sin estar en todo</p>
 
+            {/* Titular con las letras y las líneas más abiertas que el resto de los h1 del sitio. */}
+            <h1 className="leading-[1.16] tracking-[-0.012em]">Tu sistema a medida, sin pagar el desarrollo</h1>
 
-      {/* Navigation */}
-      <nav className="fixed top-8 left-0 right-0 z-[9999] transition-all duration-500">
-        <div className="container mx-auto px-4 flex justify-center">
-          <motion.div
-            initial={false}
-            animate={{
-              width: isScrolled ? "auto" : "100%",
-              paddingLeft: isScrolled ? "2rem" : "1.5rem",
-              paddingRight: isScrolled ? "2rem" : "1.5rem",
-              backgroundColor: isScrolled ? "rgba(255, 255, 255, 0.7)" : "rgba(255, 255, 255, 0)",
-              backdropFilter: isScrolled ? "blur(12px)" : "blur(0px)",
-              borderColor: isScrolled ? "rgba(0, 0, 0, 0.05)" : "rgba(0, 0, 0, 0)",
-              boxShadow: isScrolled ? "0 10px 30px -10px rgba(0,0,0,0.1)" : "none",
-            }}
-            className={cn(
-              "flex items-center justify-between py-3 rounded-full border transition-all duration-500",
-              isScrolled ? "max-w-4xl" : "max-w-none"
-            )}
-          >
-            <div className="flex items-center">
-              <Image
-                src="/images/nuvvora-logo.png"
-                alt="Nuvvora Logo"
-                width={120}
-                height={40}
-                className={cn("h-auto transition-all duration-500", isScrolled ? "w-24" : "w-[120px]")}
-                priority
-              />
-            </div>
+            <p className="parrafo texto-secundario mt-5 md:mt-6">
+              Sin pagar el desarrollo y sin tarifas por hora. Una puesta en marcha única y después una cuota mensual
+              con desarrollo, servidor, soporte y ajustes incluidos.
+            </p>
 
-            <div className="hidden md:flex items-center space-x-10">
-              <NavItem label="Inicio" targetId="inicio" isScrolled={isScrolled} />
-              <NavItem label="Quiénes somos" targetId="features" isScrolled={isScrolled} />
-              <NavItem label="Casos de éxito" targetId="projects" isScrolled={isScrolled} />
-              <NavItem label="Cómo trabajamos" targetId="work" isScrolled={isScrolled} />
-              <button
-                onClick={() => window.open(WHATSAPP_URL, "_blank")}
-                className={cn(
-                  "h-10 px-6 rounded-full text-sm font-medium transition-all duration-500 relative group overflow-hidden",
-                  isScrolled ? "bg-[#141416] text-[#F5F5F7]" : "bg-transparent text-[#141416] border border-[#141416]/10"
-                )}
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-[#508B95] to-[#8589B8] opacity-0 group-hover:opacity-100 transition-opacity" />
-                <span className="relative z-10 group-hover:text-white transition-colors">Contacto</span>
-              </button>
-            </div>
-
-            <button className="md:hidden" onClick={() => setMobileMenuOpen(true)}>
-              <Menu className="h-6 w-6 text-black" />
-            </button>
-          </motion.div>
-        </div>
-      </nav>
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: "100%" }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: "100%" }}
-            className="fixed inset-0 z-[10000] bg-white p-6 md:hidden flex flex-col"
-          >
-            <div className="flex items-center justify-between mb-8">
-              <Image src="/images/nuvvora-logo.png" alt="Logo" width={100} height={33} />
-              <button onClick={() => setMobileMenuOpen(false)}><X className="h-6 w-6" /></button>
-            </div>
-            <div className="flex flex-col space-y-6">
-              {["Inicio", "Quiénes somos", "Casos de éxito", "Cómo trabajamos"].map((item, i) => (
-                <button
-                  key={i}
-                  className="text-2xl font-semibold text-left border-b border-black pb-4"
-                  onClick={() => {
-                    const id = ["inicio", "features", "projects", "work"][i];
-                    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  {item}
-                </button>
+            <ul className="mt-7 grid gap-x-6 gap-y-5 sm:grid-cols-3 md:mt-9">
+              {beneficios.map((b) => (
+                <li key={b.titulo} className="border-t border-line pt-4">
+                  <h3 className="text-[17px] text-brand md:text-[18px]">{b.titulo}</h3>
+                  <p className="texto-chico texto-secundario mt-1.5">{b.texto}</p>
+                </li>
               ))}
-              <button
-                onClick={() => { window.open(WHATSAPP_URL, "_blank"); setMobileMenuOpen(false); }}
-                className="w-full py-4 rounded-xl bg-black text-white font-bold text-lg"
-              >
-                Contacto
-              </button>
+            </ul>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row md:mt-10">
+              {/* Los dos botones de la cabecera van con esquinas rectas. */}
+              {/* En celular lleva menos margen interno para que el texto entre en una sola línea. */}
+              <WhatsAppButton className="rounded-none px-3 text-[15px] sm:px-6 sm:text-[16px]">
+                Quiero ver una demo con mi problema
+              </WhatsAppButton>
+              <a href="#precios" className="boton boton--secundario rounded-none border-ink">
+                Ver el modelo de precios
+              </a>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
 
-      {/* Hero Content */}
-      <div className="container mx-auto px-4 py-32 relative z-20">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-16">
-          {/* Left Side: Text Content */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="flex-[1.3] text-left max-w-4xl"
-          >
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-7xl font-light leading-[1.05] tracking-tight text-[#1E1E20]"
-            >
-              Sistematiza tu operación <br className="hidden xl:block" />
-              con un <motion.span
-                className="inline-block font-light"
-                initial={{ backgroundPosition: "0% 50%" }}
-                animate={{
-                  backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-                }}
-                transition={{
-                  duration: 25,
-                  repeat: Infinity,
-                  ease: "linear"
-                }}
-                style={{
-                  backgroundImage: 'linear-gradient(135deg, #508B95 0%, #62A4B0 30%, #8589B8 50%, #8589B8 70%, #6A70A0 100%)',
-                  backgroundSize: '200% 100%',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                software a medida
-              </motion.span> <br className="hidden xl:block" />
-              por una <span className="relative inline-flex items-center group">
-                <motion.span
-                  className="relative inline-block font-light"
-                  initial={{ backgroundPosition: "0% 50%" }}
-                  animate={{
-                    backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"]
-                  }}
-                  transition={{
-                    duration: 25,
-                    repeat: Infinity,
-                    ease: "linear"
-                  }}
-                  style={{
-                    backgroundImage: 'linear-gradient(135deg, #2D5841 0%, #528E73 30%, #9E9C7E 50%, #9E9C7E 70%, #41604D 100%)',
-                    backgroundSize: '200% 100%',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
+          {/* Columna derecha: factura de ejemplo */}
+          <Reveal delay={0.1} className="mx-auto w-full max-w-md lg:max-w-none">
+            <Factura />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Fila de clientes: franja baja, sin fondo, con borde fino arriba y abajo.
+          En celular el rótulo va arriba. Los logos pasan uno detrás de otro (estilos en app/globals.css). */}
+      <div className="border-y border-line">
+        <div className="contenedor flex flex-col items-center gap-4 py-5 lg:flex-row lg:gap-12">
+          {/* En celular el rótulo puede ocupar dos líneas; en escritorio va en una sola. */}
+          <p className="flex-shrink-0 text-center font-rotulo text-[12px] font-medium uppercase tracking-[0.08em] text-ink-soft lg:whitespace-nowrap lg:text-left">
+            Empresas que hoy trabajan sobre un sistema Nuvvora
+          </p>
+          <div className="carrusel-clientes w-full min-w-0 flex-1 overflow-hidden">
+            {/* La lista va dos veces para que la vuelta empalme; la copia se oculta a los lectores de pantalla. */}
+            <ul aria-label="Clientes" className="carrusel-clientes__lista flex w-max items-center">
+              {[...clientes, ...clientes].map((c, i) => (
+                <li
+                  key={`${c.nombre}-${i}`}
+                  aria-hidden={i >= clientes.length ? true : undefined}
+                  className="flex h-16 flex-shrink-0 items-center px-6 md:px-9"
                 >
-                  suscripción mensual.
-                </motion.span>
-                <div className="absolute -bottom-1 left-0 w-full h-[1px] bg-black/20" />
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="mt-8 text-lg sm:text-xl leading-relaxed font-normal text-[#141416]/80"
-            >
-              Eliminá reprocesos, errores y horas perdidas en tareas manuales con software diseñado para tu negocio.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="mt-12"
-            >
-              <button
-                onClick={() => window.open(WHATSAPP_URL, "_blank")}
-                className="h-14 px-10 rounded-full bg-[#141416] text-[#F5F5F7] font-medium transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-black/5"
-              >
-                Evaluar si este modelo encaja con tu empresa
-              </button>
-            </motion.div>
-          </motion.div>
-
-          {/* Right Side: Illustration (Visible on tablet and desktop) */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
-            className="hidden md:block flex-1 w-full max-w-xl relative lg:mt-16 lg:-translate-x-12"
-          >
-            <div className="relative aspect-square flex items-center justify-center">
-              {/* Grid Background */}
-              <div
-                className="absolute inset-[-45%] pointer-events-none opacity-40"
-                style={{
-                  backgroundImage: `
-                    linear-gradient(to right, #A5F3FC 1px, transparent 1px),
-                    linear-gradient(to bottom, #A5F3FC 1px, transparent 1px)
-                  `,
-                  backgroundSize: '40px 40px',
-                  maskImage: 'radial-gradient(circle at center, black 30%, transparent 80%)',
-                  WebkitMaskImage: 'radial-gradient(circle at center, black 30%, transparent 80%)',
-                  zIndex: 5
-                }}
-              />
-
-              {/* Logo Central with Minimal Multicolor Border */}
-              <div className="relative z-30 group">
-                <div
-                  className="rounded-[2.5rem] p-[1.5px] w-[180px] h-[180px] flex items-center justify-center relative"
-                  style={{ backgroundImage: 'linear-gradient(135deg, #dd7bbb, #d79f1e, #5a922c, #4c7894)' }}
-                >
-                  <div className="bg-[#141416] w-full h-full rounded-[2.4rem] flex items-center justify-center relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
-                    <Image
-                      src="/images/nuvvoralo.png"
-                      alt="Nuvvora Logo"
-                      width={144}
-                      height={144}
-                      className="w-[144px] h-auto relative z-10"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Circuit-style Connecting Lines Layer - Final precision elbows */}
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                className="absolute inset-0 w-full h-full z-10 pointer-events-none overflow-visible"
-              >
-                {/* Lines to floating cards (Precise connections with elbows) */}
-
-                {/* 1. To Soporte (Up -> Elbow Right -> Dot) */}
-                <path d="M 40 32 L 40 10 L 46 10" stroke="#141416" strokeWidth="0.15" fill="none" />
-
-                {/* 2. To UX/UI (Right -> Up -> Right -> Dot) */}
-                <path d="M 68 50 L 73 50 L 73 25 L 80 25" stroke="#141416" strokeWidth="0.15" fill="none" />
-
-                {/* 3. To Infraestructura (Straight Right to Dot) */}
-                <path d="M 68 50 L 80 50" stroke="#141416" strokeWidth="0.15" fill="none" />
-
-                {/* 4. To Alquiler (Right -> Down -> Right -> Dot) */}
-                <path d="M 68 50 L 73 50 L 73 75 L 80 75" stroke="#141416" strokeWidth="0.15" fill="none" />
-
-                {/* 5. To Desarrollo (Down -> Elbow Right -> Dot) */}
-                <path d="M 40 68 L 40 90 L 46 90" stroke="#141416" strokeWidth="0.15" fill="none" />
-              </svg>
-
-              {/* Cards Around */}
-              <div className="absolute inset-0 z-20 pointer-events-none lg:translate-x-[15%]">
-                {/* Top Center-Left */}
-                <div className="absolute top-[8%] left-[50%] -translate-x-1/2 z-40 pointer-events-auto">
-                  <div className="bg-[#141416] border border-white/10 shadow-xl px-6 py-2.5 rounded-xl flex items-center gap-3 hover:scale-110 transition-all group/float">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundImage: 'linear-gradient(135deg, #dd7bbb, #d79f1e, #5a922c, #4c7894)' }} /> {/* Multicolor Connection Point */}
-                    <LifeBuoy className="w-4 h-4 text-white/70" />
-                    <span className="text-xs font-bold text-white tracking-wide uppercase whitespace-nowrap">Soporte Técnico</span>
-                  </div>
-                </div>
-
-                {/* Top Right */}
-                <div className="absolute top-[25%] left-[78%] z-40 pointer-events-auto">
-                  <div className="bg-[#141416] border border-white/10 shadow-xl px-6 py-2.5 rounded-xl flex items-center gap-3 hover:scale-110 transition-all group/float">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundImage: 'linear-gradient(135deg, #dd7bbb, #d79f1e, #5a922c, #4c7894)' }} />
-                    <Palette className="w-4 h-4 text-white/70" />
-                    <span className="text-xs font-bold text-white tracking-wide uppercase whitespace-nowrap">Diseño a Medida</span>
-                  </div>
-                </div>
-
-                {/* Center Right */}
-                <div className="absolute top-[50%] left-[78%] -translate-y-1/2 z-40 pointer-events-auto">
-                  <div className="bg-[#141416] border border-white/10 shadow-xl px-6 py-2.5 rounded-xl flex items-center gap-3 hover:scale-110 transition-all group/float">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundImage: 'linear-gradient(135deg, #dd7bbb, #d79f1e, #5a922c, #4c7894)' }} />
-                    <Server className="w-4 h-4 text-white/70" />
-                    <span className="text-xs font-bold text-white tracking-wide uppercase whitespace-nowrap">Infraestructura Cloud</span>
-                  </div>
-                </div>
-
-                {/* Bottom Right */}
-                <div className="absolute top-[75%] left-[78%] z-40 pointer-events-auto">
-                  <div className="bg-[#141416] border border-white/10 shadow-xl px-6 py-2.5 rounded-xl flex items-center gap-3 hover:scale-110 transition-all group/float">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundImage: 'linear-gradient(135deg, #dd7bbb, #d79f1e, #5a922c, #4c7894)' }} />
-                    <Key className="w-4 h-4 text-white/70" />
-                    <span className="text-xs font-bold text-white tracking-wide uppercase whitespace-nowrap">Plataforma Segura</span>
-                  </div>
-                </div>
-
-                {/* Bottom Center-Left */}
-                <div className="absolute bottom-[8%] left-[50%] -translate-x-1/2 z-40 pointer-events-auto">
-                  <div className="bg-[#141416] border border-white/10 shadow-xl px-6 py-2.5 rounded-xl flex items-center gap-3 hover:scale-110 transition-all group/float">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundImage: 'linear-gradient(135deg, #dd7bbb, #d79f1e, #5a922c, #4c7894)' }} />
-                    <Code2 className="w-4 h-4 text-white/70" />
-                    <span className="text-xs font-bold text-white tracking-wide uppercase whitespace-nowrap">Mantenimiento Evolutivo</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+                  <Image
+                    src={c.logo}
+                    alt={i >= clientes.length ? "" : c.nombre}
+                    width={c.ancho}
+                    height={c.alto}
+                    // Se cargan de entrada: con carga diferida, los que entran desde el costado aparecían vacíos.
+                    loading="eager"
+                    className={cn("w-auto max-w-none", c.clase)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
