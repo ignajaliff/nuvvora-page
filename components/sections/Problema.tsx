@@ -46,12 +46,12 @@ export const Problema = () => {
                 href={whatsappConMensaje(s.mensaje)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tarjeta group flex h-full flex-col p-6 transition-colors duration-200 hover:border-brand md:p-8"
+                className="tarjeta group flex h-full flex-col p-6 transition-colors duration-200 hover:bg-gris-hover md:p-8"
               >
                 <h3>{s.titulo}</h3>
                 <p className="texto-secundario mt-3 flex-1">{s.texto}</p>
                 {/* La flecha va pegada a la última palabra, también cuando el enlace ocupa dos líneas. */}
-                <span className="texto-chico mt-6 font-medium text-brand-dark">
+                <span className="texto-chico mt-6 font-medium text-brand">
                   {s.enlace}
                   {" "}
                   <ArrowRight
@@ -65,9 +65,9 @@ export const Problema = () => {
         ))}
       </ul>
 
-      {/* Frase de cierre: centrada, con la línea azul a ambos lados. */}
-      <Reveal className="mx-auto mt-8 max-w-xl border-x-2 border-brand bg-brand-light px-6 py-5 text-center md:mt-10 md:px-8 md:py-6">
-        <p className="font-heading text-[17px] font-semibold leading-snug text-ink md:text-[19px]">
+      {/* Frase de cierre: centrada, en tarjeta oscura. */}
+      <Reveal className="tarjeta tarjeta--oscura mx-auto mt-8 max-w-xl px-8 py-6 text-center md:mt-10">
+        <p className="font-heading text-[19px] font-normal leading-snug text-white">
           No es un problema de tu gente.
           <br />
           Es que la información está repartida.
