@@ -145,12 +145,12 @@ function Avatar({ persona }: { persona: Persona }) {
       alt={persona.nombre}
       width={44}
       height={44}
-      className="h-11 w-11 flex-shrink-0 rounded-tag border border-line object-cover"
+      className="h-11 w-11 flex-shrink-0 rounded-icono border border-line object-cover"
     />
   ) : (
     <span
       aria-hidden="true"
-      className="etiqueta flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-tag bg-brand-light"
+      className="etiqueta flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-icono bg-gris"
     >
       {persona.nombre
         .split(" ")
@@ -207,11 +207,11 @@ function Logo({
   );
 }
 
-/** Comillas de apertura de las citas, dentro del texto: el glifo de Anton es chico, así que se escala para que
- * tenga la altura visual de las letras de la cita, sin cambiar el interlineado. */
+/** Comillas de apertura de las citas, dentro del texto, en Doto (puntos): el glifo es chico, así que se escala
+ * para que tenga la altura visual de las letras de la cita, sin cambiar el interlineado. */
 function Comillas() {
   return (
-    <span aria-hidden="true" className="relative top-[0.32em] mr-1 select-none font-cita text-[1.9em] leading-[0] text-brand">
+    <span aria-hidden="true" className="relative top-[0.32em] mr-1 select-none font-doto font-black text-[1.9em] leading-[0] text-brand">
       “
     </span>
   );
@@ -231,7 +231,7 @@ function EspacioVideo({ caso, className }: { caso: CasoDestacado; className?: st
   const [reproduciendo, setReproduciendo] = useState(false);
   const { video, respaldo, empresa, titulo } = caso;
   const caja = cn(
-    "relative w-full overflow-hidden border border-line bg-surface-alt",
+    "relative w-full overflow-hidden bg-gris",
     video?.orientation === "vertical" ? "aspect-[4/5]" : "aspect-video",
     // Siempre en proporción de video (16:9) para que un video rectangular entre sin recortes.
     className
@@ -247,12 +247,12 @@ function EspacioVideo({ caso, className }: { caso: CasoDestacado; className?: st
         className="object-cover object-left-top"
       />
     ) : (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink p-6 text-center font-mono text-white">
-        <p className="text-[18px] leading-none text-white/60 line-through decoration-white/40 decoration-1 md:text-[22px]">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-oscuro p-6 text-center text-white">
+        <p className="font-mono text-[18px] leading-none text-white/60 line-through decoration-white/40 decoration-1 md:text-[22px]">
           {respaldo.antes}
         </p>
         <ArrowDown className="h-5 w-5 text-white/50" aria-hidden="true" />
-        <p className="text-[48px] font-medium leading-none tracking-[-0.03em] sm:text-[60px]">{respaldo.ahora}</p>
+        <p className="cifra-doto text-[48px] sm:text-[64px]">{respaldo.ahora}</p>
       </div>
     );
 
@@ -319,7 +319,7 @@ export const Casos = () => {
               <div className="flex flex-col justify-center">
                 <div className="flex items-center gap-4">
                   <Logo empresa={c.empresa} logo={c.logo} fondoOscuro={c.logoFondoOscuro} />
-                  <p className="etiqueta etiqueta--neutra">{c.pais}</p>
+                  <p className="etiqueta etiqueta--fondo etiqueta--neutra">{c.pais}</p>
                 </div>
                 <h3 className="mt-5 text-[24px] text-brand md:text-[28px]">{c.titulo}</h3>
                 <p className="mt-3 text-ink">{c.sistema}</p>
@@ -334,7 +334,15 @@ export const Casos = () => {
                   {c.href && <BotonDetalle href={c.href} empresa={c.empresa} />}
                 </div>
               </div>
-              <EspacioVideo caso={c} className={c.invertido ? "lg:order-first" : undefined} />
+              {/* En celular y tablet el video (o la captura) va arriba, a todo el ancho de la pantalla: el margen
+                  negativo y el ancho extra son exactamente el margen lateral del contenedor, así no aparece barra horizontal. */}
+              <EspacioVideo
+                caso={c}
+                className={cn(
+                  "order-first -mx-[var(--container-padding)] w-[calc(100%+2*var(--container-padding))] rounded-none lg:mx-0 lg:w-full lg:rounded-card-lg",
+                  c.invertido ? "lg:order-first" : "lg:order-none"
+                )}
+              />
             </article>
           </Reveal>
         ))}
@@ -344,7 +352,7 @@ export const Casos = () => {
       <ul className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3 md:gap-6">
         {chicos.map((c, i) => (
           <li key={c.empresa}>
-            <Reveal delay={i * 0.08} className="tarjeta flex h-full flex-col p-6 md:p-8">
+            <Reveal delay={i * 0.08} className="tarjeta tarjeta--blanca flex h-full flex-col p-6 md:p-8">
               <div className="flex items-center gap-3">
                 <Logo empresa={c.empresa} logo={c.logo} cuadrado={c.logoCuadrado} />
                 <p className="etiqueta etiqueta--neutra">{c.pais}</p>
