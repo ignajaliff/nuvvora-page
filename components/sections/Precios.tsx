@@ -22,16 +22,16 @@ export const Precios = () => {
               delay={i * 0.08}
               className={cn(
                 "tarjeta relative flex h-full flex-col p-6 md:p-8",
-                // El plan recomendado se resalta con un marco del color de marca (sin mover el contenido).
-                p.destacado && "border-brand outline outline-1 outline-brand"
+                // El plan recomendado va en tarjeta oscura; los demás quedan en gris.
+                p.destacado && "tarjeta--oscura"
               )}
             >
               <div className="flex min-h-[1.75rem] flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <h3>{p.nombre}</h3>
-                {p.destacado && <span className="etiqueta etiqueta--fondo">Recomendado</span>}
+                {p.destacado && <span className="etiqueta etiqueta--fondo bg-brand text-white">Recomendado</span>}
               </div>
               <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="cifra text-[36px] md:text-[40px]">{p.precio}</span>
+                <span className="cifra text-[36px] md:text-[44px]">{p.precio}</span>
                 <span className="texto-chico texto-secundario font-mono">al mes</span>
               </p>
               <p className="texto-secundario mt-5">{p.texto}</p>
