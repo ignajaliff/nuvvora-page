@@ -1,7 +1,7 @@
 "use client";
 
-// Tabla de cuatro opciones (fondo blanco); la fila de Nuvvora va resaltada con el color de marca.
-// En celular se convierte en cuatro tarjetas.
+// Tabla de cuatro opciones (blanca, recta, con los encabezados en gris); la fila de Nuvvora va con la luz azul.
+// En celular se convierte en cuatro tarjetas rectas con el nombre sobre gris.
 
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -68,10 +68,10 @@ export const Comparacion = () => {
       <SectionTitle id="comparacion-titulo" title="Tus cuatro opciones, lado a lado" className="mx-0 text-left" />
 
       {/* Escritorio: tabla */}
-      <Reveal className="tarjeta hidden overflow-hidden md:block">
+      <Reveal className="tarjeta tarjeta--blanca hidden overflow-hidden rounded-none md:block">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-line bg-surface-alt align-bottom">
+            <tr className="border-b border-line bg-gris align-bottom">
               <td className="w-[20%] px-6 py-4" />
               {columnas.map((c) => (
                 <th key={c} scope="col" className="etiqueta etiqueta--neutra px-6 py-4">
@@ -84,15 +84,13 @@ export const Comparacion = () => {
             {opciones.map((o) => (
               <tr
                 key={o.nombre}
-                className={cn("border-b border-line align-top last:border-b-0", o.nuvvora && "bg-brand-light")}
+                className={cn(
+                  "border-b border-line align-top last:border-b-0",
+                  // Sobre la luz azul, el texto secundario pasa a blanco y el logo se invierte a blanco.
+                  o.nuvvora && "bg-luz-azul [&_.texto-secundario]:text-white/85 [&_img]:brightness-0 [&_img]:invert"
+                )}
               >
-                <th
-                  scope="row"
-                  className={cn(
-                    "px-6 py-5 font-semibold",
-                    o.nuvvora ? "border-l-2 border-brand text-brand-dark" : "text-ink"
-                  )}
-                >
+                <th scope="row" className={cn("px-6 py-5 font-medium", o.nuvvora ? "text-white" : "text-ink")}>
                   {o.nombre}
                 </th>
                 {o.celdas.map((celda, i) => (
@@ -110,11 +108,19 @@ export const Comparacion = () => {
       <ul className="grid gap-4 md:hidden">
         {opciones.map((o) => (
           <li key={o.nombre}>
-            <Reveal className={cn("tarjeta p-6", o.nuvvora && "border-brand bg-brand-light")}>
-              <h3 className={cn(o.nuvvora && "text-brand-dark")}>{o.nombre}</h3>
-              <dl className="mt-5 space-y-4">
+            <Reveal className={cn("tarjeta tarjeta--blanca overflow-hidden rounded-none p-0", o.nuvvora && "border-brand")}>
+              <h3
+                className={cn(
+                  "border-b border-line bg-gris px-5 py-4",
+                  o.nuvvora && "border-transparent bg-luz-azul text-white"
+                )}
+              >
+                {o.nombre}
+              </h3>
+              {/* El logo de Nuvvora queda negro sobre blanco (sin invertir) y un poco más grande. */}
+              <dl className={cn(o.nuvvora && "[&_img]:w-[104px]")}>
                 {columnas.map((c, i) => (
-                  <div key={c}>
+                  <div key={c} className="border-t border-line px-5 py-3.5 first:border-t-0">
                     <dt className="etiqueta etiqueta--neutra">{c}</dt>
                     <dd className="mt-1">
                       <ContenidoCelda celda={o.celdas[i]} />
