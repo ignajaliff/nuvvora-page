@@ -94,7 +94,7 @@ function Factura() {
           <li
             key={f.cuando}
             className={cn(
-              "flex items-center justify-between gap-4 px-3 py-[9px] md:px-[18px] md:py-4",
+              "flex items-center justify-between gap-3 px-3 py-[9px] md:px-[18px] md:py-4 lg:gap-4",
               f.destacada && "rounded-[6px] bg-luz-azul text-white shadow-luz",
               (f.destacada || filasFactura[i - 1]?.destacada) && "!border-transparent"
             )}
@@ -103,7 +103,7 @@ function Factura() {
               {/* Mismo color y grosor que el título de la factura */}
               <p
                 className={cn(
-                  "text-[13px] font-medium leading-snug md:text-[14px]",
+                  "text-[13px] font-medium leading-[1.35] md:text-[14px]",
                   f.destacada ? "text-white" : "text-oscuro-texto"
                 )}
               >
@@ -112,7 +112,7 @@ function Factura() {
               {f.titulo && (
                 <p
                   className={cn(
-                    "mt-1 text-[13px] leading-snug md:text-[14px]",
+                    "mt-0.5 text-[13px] leading-[1.35] md:text-[14px] lg:mt-1",
                     f.destacada ? "text-white" : "text-oscuro-texto"
                   )}
                 >
@@ -122,7 +122,7 @@ function Factura() {
               {f.detalle && (
                 <p
                   className={cn(
-                    "mt-1 text-[11.5px] leading-snug md:text-[13px]",
+                    "mt-0.5 text-[11.5px] leading-[1.35] md:text-[13px] lg:mt-1",
                     f.destacada ? "text-white/85" : "text-oscuro-texto-2"
                   )}
                 >
