@@ -4,7 +4,7 @@ import { NAV_ITEMS, WHATSAPP_DEMO_URL, WHATSAPP_NUMBER } from "@/lib/site";
 
 export const Footer = () => {
   return (
-    <footer className="border-t border-line bg-surface-alt py-14 md:py-20">
+    <footer className="bg-surface-alt py-14 md:py-20">
       <div className="contenedor">
         <div className="grid gap-10 md:grid-cols-4 md:gap-12">
           <div className="md:col-span-2">
