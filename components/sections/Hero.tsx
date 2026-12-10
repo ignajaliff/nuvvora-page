@@ -22,7 +22,7 @@ const beneficios = [
 ];
 
 // Cada fila: cuándo, título y línea chica (los dos opcionales) y monto.
-// La fila resaltada con el color de marca es la primera cuota. Los montos en cero se muestran en gris.
+// La fila resaltada con la luz azul es la primera cuota. Los montos en cero se muestran en gris.
 const SIN_COSTO = "0,00 USD";
 const filasFactura: { cuando: string; titulo?: string; detalle?: string; monto: string; destacada?: boolean }[] = [
   { cuando: "Antes de empezar", detalle: "Charla, reconocimiento y demo con tu problema", monto: SIN_COSTO },
@@ -71,14 +71,15 @@ const clientes = [
   { nombre: "La Vid Club", logo: "/images/clubvid_logo.png", ancho: 1200, alto: 600, clase: cn("h-12", SILUETA) },
 ];
 
-/** Factura de ejemplo: fondo blanco, borde fino, montos a la derecha. */
+/** Factura de ejemplo: tarjeta oscura, montos a la derecha y la Semana 3 con luz azul.
+    En celular va más compacta para que la etiqueta, el título y la factura entren en la primera pantalla. */
 function Factura() {
   return (
-    <div className="tarjeta w-full p-5 md:p-8">
+    <div className="tarjeta tarjeta--oscura w-full px-[18px] pb-4 pt-[18px] md:p-[30px]">
       {/* En pantallas de menos de 360 px no entran lado a lado: ahí la etiqueta baja de línea. */}
       <div className="flex flex-wrap items-center justify-between gap-2 min-[360px]:flex-nowrap md:gap-3">
-        <h2 className="whitespace-nowrap text-[15px] font-semibold leading-snug md:text-[19px]">
-          Tus primeras 5 facturas
+        <h2 className="whitespace-nowrap text-[15px] font-medium leading-snug md:text-[19px]">
+          Tus primeras <span className="cifra-doto align-[-0.08em] text-[1.35em]">5</span> facturas
         </h2>
         <p className="etiqueta etiqueta--fondo flex-shrink-0 whitespace-nowrap px-1.5 text-[10px] md:px-2 md:text-label">
           Modelo Nuvvora
@@ -86,31 +87,53 @@ function Factura() {
       </div>
 
       {/* La lista sobresale un poco del texto para que el fondo de la fila resaltada tenga aire a los costados.
-          La primera y la última línea van en negro; las intermedias, en gris. */}
-      <ol className="-mx-3 mt-6 divide-y divide-line border-y border-ink md:-mx-4">
-        {filasFactura.map((f) => (
+          La primera y la última línea son más marcadas que las intermedias. La fila resaltada y la siguiente
+          no muestran línea pegada a la luz azul. */}
+      <ol className="-mx-3 mt-3.5 divide-y divide-white/[.07] border-y border-white/[.14] md:-mx-[18px] md:mt-6">
+        {filasFactura.map((f, i) => (
           <li
             key={f.cuando}
-            className={cn("flex items-center justify-between gap-4 px-3 py-4 md:px-4", f.destacada && "bg-brand-light")}
+            className={cn(
+              "flex items-center justify-between gap-4 px-3 py-[9px] md:px-[18px] md:py-4",
+              f.destacada && "rounded-[6px] bg-luz-azul text-white shadow-luz",
+              (f.destacada || filasFactura[i - 1]?.destacada) && "!border-transparent"
+            )}
           >
             <div className="min-w-0">
               {/* Mismo color y grosor que el título de la factura */}
-              <p className="text-[13px] font-semibold leading-snug text-ink md:text-[14px]">{f.cuando}</p>
+              <p
+                className={cn(
+                  "text-[13px] font-medium leading-snug md:text-[14px]",
+                  f.destacada ? "text-white" : "text-oscuro-texto"
+                )}
+              >
+                {f.cuando}
+              </p>
               {f.titulo && (
-                <p className={cn("mt-1 text-[13px] leading-snug md:text-[14px]", f.destacada ? "text-brand" : "text-ink")}>
+                <p
+                  className={cn(
+                    "mt-1 text-[13px] leading-snug md:text-[14px]",
+                    f.destacada ? "text-white" : "text-oscuro-texto"
+                  )}
+                >
                   {f.titulo}
                 </p>
               )}
               {f.detalle && (
-                <p className={cn("mt-1 text-[12px] leading-snug md:text-[13px]", f.destacada ? "text-brand" : "text-ink-soft")}>
+                <p
+                  className={cn(
+                    "mt-1 text-[11.5px] leading-snug md:text-[13px]",
+                    f.destacada ? "text-white/85" : "text-oscuro-texto-2"
+                  )}
+                >
                   {f.detalle}
                 </p>
               )}
             </div>
             <p
               className={cn(
-                "flex-shrink-0 whitespace-nowrap text-right text-[20px] font-semibold leading-none md:text-[24px]",
-                f.destacada ? "text-brand" : f.monto === SIN_COSTO ? "text-ink-soft" : "text-ink"
+                "cifra flex-shrink-0 whitespace-nowrap text-right text-[18px] leading-none md:text-[24px]",
+                f.destacada ? "text-white" : f.monto === SIN_COSTO ? "text-oscuro-texto-2" : "text-oscuro-texto"
               )}
             >
               {f.monto}
@@ -119,7 +142,7 @@ function Factura() {
         ))}
       </ol>
 
-      <p className="mt-5 text-[12px] leading-relaxed text-ink-soft">
+      <p className="mt-3 text-[12px] leading-relaxed text-oscuro-texto-2 md:mt-5">
         Si tu primer módulo no está funcionando en 3 semanas, te devolvemos la puesta en marcha.
       </p>
     </div>
@@ -130,76 +153,83 @@ export const Hero = () => {
   return (
     <>
       <section id="inicio" className="bg-surface" style={{ scrollMarginTop: "var(--nav-height)" }}>
-        <div className="contenedor grid items-center gap-12 pb-section pt-10 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+        {/* En celular y tablet la columna de texto se disuelve (contents) y el orden se arma con order-*:
+            etiqueta, título y factura en la primera pantalla; después beneficios, bajada y botones.
+            En escritorio queda texto a la izquierda y factura a la derecha. */}
+        <div className="contenedor grid items-center gap-0 pb-section pt-4 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
           {/* Columna izquierda: texto */}
-          <div>
-            <p className="etiqueta mb-4 md:mb-5">Para dueños que quieren crecer sin estar en todo</p>
+          <div className="contents lg:block">
+            <p className="etiqueta etiqueta--chip order-1 justify-self-start lg:order-none">
+              Para dueños que quieren crecer sin estar en todo
+            </p>
 
-            {/* Titular con las letras y las líneas más abiertas que el resto de los h1 del sitio. */}
-            <h1 className="leading-[1.16] tracking-[-0.012em]">Tu sistema a medida, sin pagar el desarrollo</h1>
+            <h1 className="order-2 mt-3.5 md:mt-5 lg:order-none">Tu sistema a medida, sin pagar el desarrollo</h1>
 
-            <p className="parrafo texto-secundario mt-5 md:mt-6">
+            <p className="parrafo texto-secundario order-5 mt-5 md:mt-6 lg:order-none">
               Sin pagar el desarrollo y sin tarifas por hora. Una puesta en marcha única y después una cuota mensual
               con desarrollo, servidor, soporte y ajustes incluidos.
             </p>
 
-            <ul className="mt-7 grid gap-x-6 gap-y-5 sm:grid-cols-3 md:mt-9">
+            {/* En celular la línea del primer beneficio va en negro. */}
+            <ul className="order-4 mt-9 grid gap-x-6 gap-y-5 sm:grid-cols-3 lg:order-none">
               {beneficios.map((b) => (
-                <li key={b.titulo} className="border-t border-line pt-4">
-                  <h3 className="text-[17px] text-brand md:text-[18px]">{b.titulo}</h3>
+                <li key={b.titulo} className="border-t border-line-strong pt-4 first:border-ink lg:first:border-line-strong">
+                  <h3 className="text-[18px] text-brand">{b.titulo}</h3>
                   <p className="texto-chico texto-secundario mt-1.5">{b.texto}</p>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row md:mt-10">
-              {/* Los dos botones de la cabecera van con esquinas rectas. */}
+            <div className="order-6 mt-8 flex flex-col gap-3 sm:flex-row md:mt-10 lg:order-none">
+              {/* El botón para pedir la demo lleva la misma luz azul que la Semana 3 de la factura. */}
               {/* En celular lleva menos margen interno para que el texto entre en una sola línea. */}
-              <WhatsAppButton className="rounded-none px-3 text-[15px] sm:px-6 sm:text-[16px]">
+              <WhatsAppButton variante="luz" className="px-3 text-[15px] sm:px-6 sm:text-[16px]">
                 Quiero ver una demo con mi problema
               </WhatsAppButton>
-              <a href="#precios" className="boton boton--secundario rounded-none border-ink">
+              <a href="#precios" className="boton boton--secundario">
                 Ver el modelo de precios
               </a>
             </div>
           </div>
 
           {/* Columna derecha: factura de ejemplo */}
-          <Reveal delay={0.1} className="mx-auto w-full max-w-md lg:max-w-none">
+          <Reveal delay={0.1} className="order-3 mx-auto mt-[18px] w-full max-w-md lg:order-none lg:mt-0 lg:max-w-none">
             <Factura />
           </Reveal>
         </div>
       </section>
 
-      {/* Fila de clientes: franja baja, sin fondo, con borde fino arriba y abajo.
+      {/* Fila de clientes: franja baja en una caja gris, al ancho del contenido.
           En celular el rótulo va arriba. Los logos pasan uno detrás de otro (estilos en app/globals.css). */}
-      <div className="border-y border-line">
-        <div className="contenedor flex flex-col items-center gap-4 py-5 lg:flex-row lg:gap-12">
-          {/* En celular el rótulo puede ocupar dos líneas; en escritorio va en una sola. */}
-          <p className="flex-shrink-0 text-center font-rotulo text-[12px] font-medium uppercase tracking-[0.08em] text-ink-soft lg:whitespace-nowrap lg:text-left">
-            Empresas que hoy trabajan sobre un sistema Nuvvora
-          </p>
-          <div className="carrusel-clientes w-full min-w-0 flex-1 overflow-hidden">
-            {/* La lista va dos veces para que la vuelta empalme; la copia se oculta a los lectores de pantalla. */}
-            <ul aria-label="Clientes" className="carrusel-clientes__lista flex w-max items-center">
-              {[...clientes, ...clientes].map((c, i) => (
-                <li
-                  key={`${c.nombre}-${i}`}
-                  aria-hidden={i >= clientes.length ? true : undefined}
-                  className="flex h-16 flex-shrink-0 items-center px-6 md:px-9"
-                >
-                  <Image
-                    src={c.logo}
-                    alt={i >= clientes.length ? "" : c.nombre}
-                    width={c.ancho}
-                    height={c.alto}
-                    // Se cargan de entrada: con carga diferida, los que entran desde el costado aparecían vacíos.
-                    loading="eager"
-                    className={cn("w-auto max-w-none", c.clase)}
-                  />
-                </li>
-              ))}
-            </ul>
+      <div className="contenedor">
+        <div className="rounded-card bg-gris">
+          <div className="contenedor flex flex-col items-center gap-4 py-5 lg:flex-row lg:gap-12">
+            {/* En celular el rótulo puede ocupar dos líneas; en escritorio va en una sola. */}
+            <p className="flex-shrink-0 text-center font-rotulo text-[12px] font-medium uppercase tracking-[0.02em] text-ink-soft lg:whitespace-nowrap lg:text-left">
+              Empresas que hoy trabajan sobre un sistema Nuvvora
+            </p>
+            <div className="carrusel-clientes w-full min-w-0 flex-1 overflow-hidden">
+              {/* La lista va dos veces para que la vuelta empalme; la copia se oculta a los lectores de pantalla. */}
+              <ul aria-label="Clientes" className="carrusel-clientes__lista flex w-max items-center">
+                {[...clientes, ...clientes].map((c, i) => (
+                  <li
+                    key={`${c.nombre}-${i}`}
+                    aria-hidden={i >= clientes.length ? true : undefined}
+                    className="flex h-16 flex-shrink-0 items-center px-6 md:px-9"
+                  >
+                    <Image
+                      src={c.logo}
+                      alt={i >= clientes.length ? "" : c.nombre}
+                      width={c.ancho}
+                      height={c.alto}
+                      // Se cargan de entrada: con carga diferida, los que entran desde el costado aparecían vacíos.
+                      loading="eager"
+                      className={cn("w-auto max-w-none", c.clase)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </div>
