@@ -52,7 +52,7 @@ export const Preguntas = () => {
         {preguntas.map((item, i) => {
           const activa = abierta === i;
           return (
-            <div key={item.p} className="tarjeta">
+            <div key={item.p} className="tarjeta bg-surface">
               <h3>
                 <button
                   type="button"
@@ -66,7 +66,7 @@ export const Preguntas = () => {
                   <span
                     className={cn(
                       "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-tag border transition-colors duration-200",
-                      activa ? "border-brand bg-brand text-white" : "border-line-strong text-ink"
+                      activa ? "border-oscuro bg-oscuro text-white" : "border-line-strong text-ink"
                     )}
                   >
                     <Plus
