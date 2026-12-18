@@ -93,10 +93,13 @@ Al terminar, decí qué datos son supuestos para que se revisen antes de enviar.
 
 La plantilla anima todo sola; no hay que pedirlo en los datos. Conviene saberlo para escribir pensando en eso:
 
-- **Cambio de diapositiva**: la nueva entra como una cortina que barre de costado, con una línea azul en el borde, y la anterior se achica hacia atrás. Funciona con flechas, rueda o trackpad, deslizando el dedo y con los puntos de abajo.
-- **Títulos**: cada palabra sube desde atrás de una máscara y las palabras con `**acento**` se resaltan después. Por eso el acento va en 1 a 3 palabras clave, no en toda la frase. En `frase`, las palabras se encienden una por una, como si se leyeran: con 12 a 25 palabras queda bien.
-- **Maquetas**: entran en 3D y después siguen apenas el mouse; el celular flota. Adentro, productos, filas y tarjetas llegan en cascada, las barras del gráfico crecen, las métricas cuentan desde cero y el chat muestra "escribiendo…" antes de cada respuesta. Cuantos más ítems reales tenga una pantalla, mejor se ve la cascada (sin pasarse de lo que dice `references/esquema.md`).
-- Al volver a una diapositiva, todo se repite. Quien tiene activado "reducir movimiento" en su sistema ve todo quieto, y al imprimir sale todo visible.
+- **Telón líquido**: al cambiar de diapositiva, un líquido azul de la marca con borde de metal líquido (el mismo lenguaje que el contenedor de metal líquido del sitio) cruza la pantalla. La anterior se hunde y se desenfoca debajo, y la nueva aparece cuando el líquido se retira. Al abrir el link, la portada se descubre con el mismo líquido. Se dibuja con WebGL; si el navegador no puede, entra una cortina azul simple.
+- **Títulos letra por letra**: cada letra gira desde abajo en 3D y se enfoca; las palabras con `**acento**` se resaltan después como con un marcador. Por eso el acento va en 1 a 3 palabras clave. En `frase`, las palabras se encienden una por una, como si se leyeran: con 12 a 25 palabras queda bien.
+- **Etiquetas que se descifran**: el texto en mayúsculas arranca como letras al azar y se resuelve de izquierda a derecha.
+- **Maquetas**: suben en 3D, una línea azul las "escanea" de arriba hacia abajo, un reflejo cruza la pantalla y después siguen el mouse; el celular flota. Adentro, productos, filas y tarjetas llegan en cascada, las barras crecen, las métricas cuentan desde cero y el chat muestra "escribiendo…" antes de cada respuesta.
+- **Profundidad**: un número gigante de la diapositiva (solo contorno) y el texto se mueven con el mouse; la cuadrícula del fondo se enciende en azul cerca del cursor; los fondos azul y oscuro tienen una luz que se desplaza despacio.
+- **Vista general**: con la tecla G, Esc o el botón de la grilla, el mazo se aleja y muestra todas las diapositivas; al elegir una, se acerca hasta llenar la pantalla. Sirve para saltar a una parte en una reunión.
+- Al volver a una diapositiva, todo se repite. Quien tiene activado "reducir movimiento" ve todo quieto y el cambio es directo; al imprimir sale todo visible.
 
 `window.presentacion.ir(n)` cambia de diapositiva desde afuera (lo usa `capturas.mjs`, que saca las capturas con el movimiento apagado). Para ver las animaciones, abrí el HTML en el navegador.
 
