@@ -89,6 +89,17 @@ Entregá el HTML y el `datos.json`. El JSON es el que se edita después o el que
 
 Al terminar, decí qué datos son supuestos para que se revisen antes de enviar.
 
+## El movimiento (ya viene en la plantilla)
+
+La plantilla anima todo sola; no hay que pedirlo en los datos. Conviene saberlo para escribir pensando en eso:
+
+- **Cambio de diapositiva**: la nueva entra como una cortina que barre de costado, con una línea azul en el borde, y la anterior se achica hacia atrás. Funciona con flechas, rueda o trackpad, deslizando el dedo y con los puntos de abajo.
+- **Títulos**: cada palabra sube desde atrás de una máscara y las palabras con `**acento**` se resaltan después. Por eso el acento va en 1 a 3 palabras clave, no en toda la frase. En `frase`, las palabras se encienden una por una, como si se leyeran: con 12 a 25 palabras queda bien.
+- **Maquetas**: entran en 3D y después siguen apenas el mouse; el celular flota. Adentro, productos, filas y tarjetas llegan en cascada, las barras del gráfico crecen, las métricas cuentan desde cero y el chat muestra "escribiendo…" antes de cada respuesta. Cuantos más ítems reales tenga una pantalla, mejor se ve la cascada (sin pasarse de lo que dice `references/esquema.md`).
+- Al volver a una diapositiva, todo se repite. Quien tiene activado "reducir movimiento" en su sistema ve todo quieto, y al imprimir sale todo visible.
+
+`window.presentacion.ir(n)` cambia de diapositiva desde afuera (lo usa `capturas.mjs`, que saca las capturas con el movimiento apagado). Para ver las animaciones, abrí el HTML en el navegador.
+
 ## Cuándo tocar la plantilla
 
 Casi nunca: si una presentación necesita algo distinto, primero buscá cómo resolverlo con los datos (otro tipo de pantalla, otro `fondo`, `lado`, `dispositivo`). Para una pantalla puntual que no existe, usá `"tipo": "html"` con HTML propio que reutilice las clases `m-*` de la plantilla.

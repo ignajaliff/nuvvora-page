@@ -36,8 +36,8 @@ for (const t of tamaños) {
   await pag.waitForTimeout(600);
   const total = await pag.$$eval('.diapo', d => d.length);
   for (let i = 0; i < total; i++) {
-    await pag.evaluate(i => { const m = document.getElementById('mazo'); m.scrollTo({ left: i * m.clientWidth, behavior: 'auto' }); }, i);
-    await pag.waitForTimeout(450);
+    await pag.evaluate(i => window.presentacion.ir(i, false), i);
+    await pag.waitForTimeout(500);
     // Avisos de cosas que se salen de su lugar.
     const info = await pag.evaluate(i => {
       const d = document.querySelectorAll('.diapo')[i];

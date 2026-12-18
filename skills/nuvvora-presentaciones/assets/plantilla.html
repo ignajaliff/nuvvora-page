@@ -80,10 +80,26 @@ body[data-fondo=oscuro] .barra .para b,body[data-fondo=oscuro] .barra .numero,bo
 body[data-fondo=marca] .progreso i{background:#fff}
 body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb(255 255 255 / .7)}
 
-/* El mazo es un desplazamiento horizontal nativo: cada diapositiva encaja y en el celular se pasa deslizando. */
-.mazo{display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.mazo::-webkit-scrollbar{display:none}
-.diapo{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;padding:var(--top) var(--pad) var(--bottom);display:flex;scrollbar-width:thin}
+/* Mazo: las diapositivas están apiladas y se ve la activa. Al cambiar, la nueva entra como una cortina que barre
+   de costado (con una línea azul en el borde) y la anterior se achica y se oscurece hacia atrás. */
+.mazo{position:fixed;inset:0;overflow:hidden;background:var(--ink)}
+.diapo{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:var(--top) var(--pad) var(--bottom);display:flex;visibility:hidden;background:var(--bg);touch-action:pan-y;scrollbar-width:thin}
+.diapo.activa,.diapo.sale{visibility:visible}
+.diapo.activa{z-index:2}
+.diapo.sale{z-index:1;pointer-events:none}
+.diapo.sale-sig{animation:sale-sig .95s cubic-bezier(.77,0,.18,1) both}
+.diapo.sale-ant{animation:sale-ant .95s cubic-bezier(.77,0,.18,1) both}
+@keyframes sale-sig{to{transform:translateX(-14%) scale(.92);opacity:.25}}
+@keyframes sale-ant{to{transform:translateX(14%) scale(.92);opacity:.25}}
+/* El corte de la cortina y la línea azul usan el mismo valor animado (--corte), así van siempre juntos. */
+@property --corte{syntax:'<percentage>';inherits:true;initial-value:0%}
+.diapo.entra-sig,.diapo.entra-ant{animation:corte .95s cubic-bezier(.77,0,.18,1) both}
+.diapo.entra-sig{clip-path:inset(0 0 0 var(--corte))}
+.diapo.entra-ant{clip-path:inset(0 var(--corte) 0 0)}
+@keyframes corte{from{--corte:100%}to{--corte:0%}}
+.diapo.entra-sig::before,.diapo.entra-ant::before{content:"";position:absolute;z-index:5;top:0;height:100%;width:4px;background:var(--brand);pointer-events:none}
+.diapo.entra-sig::before{left:var(--corte);box-shadow:24px 0 60px 10px rgb(2 110 255 / .35)}
+.diapo.entra-ant::before{right:var(--corte);box-shadow:-24px 0 60px 10px rgb(2 110 255 / .35)}
 .diapo>.dentro{width:100%;max-width:1320px;margin:auto}
 .diapo[data-fondo=alterno]{background:var(--bg-alt)}
 .diapo[data-fondo=oscuro]{background:var(--ink);color:#fff}
@@ -92,7 +108,7 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 .diapo[data-fondo=oscuro] .etiqueta{color:#7fb3ff}
 .diapo[data-fondo=marca] .etiqueta{color:rgb(255 255 255 / .8)}
 .diapo[data-fondo=oscuro] .acento{color:#7fb3ff}
-.diapo[data-fondo=marca] .acento{color:#fff;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.diapo[data-fondo=marca] .acento{color:#fff}
 .diapo[data-fondo=oscuro] .secundario,.diapo[data-fondo=marca] .secundario{color:rgb(255 255 255 / .75)}
 .secundario{color:var(--ink-soft)}
 /* Cuadrícula fina de fondo (líneas, no degradado) para portada y frases. */
@@ -106,11 +122,90 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 .bajada{font-size:clamp(16px,1.35vw,20px);line-height:1.55;max-width:600px}
 .diapo .etiqueta{margin-bottom:16px}
 
-/* Entrada: cada pieza aparece en orden cuando su diapositiva está a la vista. */
-[data-a]{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 90ms)}
-[data-a=disp]{transform:translateY(28px) scale(.98)}
+/* ===================== Movimiento =====================
+   Todo arranca cuando la diapositiva recibe la clase "vista". --base es el momento en que empieza el contenido
+   (el script lo atrasa mientras pasa la cortina) y --d, --i y --k ordenan cada pieza dentro de la diapositiva. */
+[data-a]{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform 1s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--base,0ms) + var(--d,0) * 110ms)}
 .diapo.vista [data-a]{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){[data-a]{transition:none;opacity:1;transform:none}.progreso i{transition:none}}
+
+/* Títulos: cada palabra sube desde atrás de una máscara; la palabra marcada se subraya después. */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .06em .14em;margin:0 -.06em -.14em}
+.w>span{display:inline-block;transform:translateY(112%) rotate(6deg);transform-origin:0 100%;transition:transform 1.05s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--base,0ms) + 60ms + var(--i,0) * 55ms)}
+.diapo.vista .w>span{transform:none}
+.w>span.acento{background:linear-gradient(color-mix(in srgb,currentColor 20%,transparent),color-mix(in srgb,currentColor 20%,transparent)) 0 90%/0 .34em no-repeat;transition:transform 1.05s cubic-bezier(.16,1,.3,1),background-size .9s cubic-bezier(.65,0,.35,1);transition-delay:calc(var(--base,0ms) + 60ms + var(--i,0) * 55ms),calc(var(--base,0ms) + 750ms + var(--i,0) * 55ms)}
+.diapo.vista .w>span.acento{background-size:100% .34em}
+.w.une{margin-right:-.06em}
+.w>span.une{padding-right:.27em}
+.diapo[data-fondo=marca] .w>span.acento{background-image:linear-gradient(rgb(255 255 255 / .22),rgb(255 255 255 / .22))}
+/* Frase: las palabras se encienden una detrás de otra, como si se leyeran. */
+.l-frase .w>span{transform:none;opacity:.13;transition:opacity .5s ease,background-size .9s cubic-bezier(.65,0,.35,1);transition-delay:calc(var(--base,0ms) + 250ms + var(--i,0) * 85ms),calc(var(--base,0ms) + 650ms + var(--i,0) * 85ms)}
+.diapo.vista .l-frase .w>span{opacity:1}
+
+/* Dispositivos: entran en 3D desde abajo y después siguen apenas el mouse. El celular flota. */
+.disp-caja{perspective:1800px}
+.disp-caja[data-a=disp]{opacity:0;transform:perspective(1800px) translateY(110px) rotateX(26deg) scale(.88);transform-origin:50% 100%;transition:opacity .9s ease,transform 1.7s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--base,0ms) + 200ms)}
+.diapo.vista .disp-caja[data-a=disp]{opacity:1;transform:none}
+.disp-escala{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.flota{position:absolute;inset:0}
+.diapo.vista .flota{animation:flotar 7s ease-in-out infinite;animation-delay:calc(var(--base,0ms) + 2200ms)}
+@keyframes flotar{50%{transform:translateY(-12px)}}
+.tel-ambos .celular{opacity:0;transform:translate(160px,60px) rotate(10deg);transition:opacity .8s ease,transform 1.6s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--base,0ms) + 700ms)}
+.diapo.vista .tel-ambos .celular{opacity:1;transform:none}
+
+/* Adentro de las maquetas: tarjetas, filas y mensajes llegan en cascada y las barras crecen. */
+.m-anim{opacity:0}
+.diapo.vista .m-anim{animation:m-entra .85s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--base,0ms) + 800ms + var(--k,0) * 85ms)}
+@keyframes m-entra{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
+.m-barras .b i{transform:scaleY(0);transform-origin:50% 100%}
+.diapo.vista .m-barras .b i{animation:m-crece 1.1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--base,0ms) + 1000ms + var(--k,0) * 75ms)}
+@keyframes m-crece{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.diapo.vista .m-burbuja.m-anim{animation-name:m-pop;animation-duration:.55s;animation-delay:calc(var(--base,0ms) + 900ms + var(--k,0) * 820ms)}
+@keyframes m-pop{from{opacity:0;transform:translateY(14px) scale(.86)}to{opacity:1;transform:none}}
+.m-escribiendo{align-self:flex-end;display:flex;gap:4px;align-items:center;height:0;margin-top:-10px;padding:0 14px;border-radius:12px;background:var(--c-burbuja);overflow:hidden;opacity:0}
+.m-escribiendo i{width:6px;height:6px;border-radius:50%;background:var(--c-suave-texto);animation:m-punto 1s ease-in-out infinite}
+.m-escribiendo i:nth-child(2){animation-delay:.15s}
+.m-escribiendo i:nth-child(3){animation-delay:.3s}
+@keyframes m-punto{50%{opacity:.25;transform:translateY(-3px)}}
+.diapo.vista .m-escribiendo{animation:m-escribe .8s ease both;animation-delay:calc(var(--base,0ms) + 100ms + var(--k,0) * 820ms)}
+@keyframes m-escribe{0%{height:0;opacity:0;margin-top:-10px}18%,82%{height:34px;opacity:1;margin-top:0}100%{height:0;opacity:0;margin-top:-10px}}
+
+/* Puntos: la línea de arriba de cada ítem se dibuja de izquierda a derecha. */
+.l-puntos .items li{position:relative;border-top:0!important}
+.l-puntos .items li::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:currentColor;opacity:.9;transform:scaleX(0);transform-origin:0 50%;transition:transform 1.2s cubic-bezier(.65,0,.35,1);transition-delay:calc(var(--base,0ms) + var(--d,0) * 110ms)}
+.diapo.vista .l-puntos .items li::before{transform:none}
+.diapo[data-fondo=oscuro] .l-puntos .items li::before,.diapo[data-fondo=marca] .l-puntos .items li::before{opacity:.5}
+
+/* Cuadrícula de fondo que se desplaza despacio, y botón final que late. */
+.diapo.cuadricula.vista{animation:deriva 40s linear infinite}
+@keyframes deriva{to{background-position:calc(50% + 128px) calc(50% + 64px)}}
+.diapo.cuadricula[data-fondo=marca]{background-image:linear-gradient(rgb(255 255 255 / .1) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255 / .1) 1px,transparent 1px)}
+.diapo.vista .l-cierre .boton--principal{animation:latido 2.6s ease-out infinite;animation-delay:calc(var(--base,0ms) + 2000ms)}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgb(255 255 255 / .6)}70%,100%{box-shadow:0 0 0 20px rgb(255 255 255 / 0)}}
+
+/* Número de diapositiva que rueda y puntos de navegación abajo al centro. */
+.barra .numero{display:inline-flex;overflow:hidden}
+.barra .numero .rueda{display:inline-block;animation:rueda .7s cubic-bezier(.16,1,.3,1)}
+@keyframes rueda{from{transform:translateY(110%);opacity:0}}
+.nav-puntos{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center}
+.nav-puntos button{width:20px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;transition:width .45s cubic-bezier(.16,1,.3,1)}
+.nav-puntos button::after{content:"";width:100%;height:3px;margin:0 4px;background:var(--line-strong);transition:background-color .3s}
+.nav-puntos button.on{width:40px}
+.nav-puntos button.on::after{background:var(--brand)}
+.nav-puntos button:hover::after{background:var(--ink-soft)}
+body[data-fondo=oscuro] .nav-puntos button::after,body[data-fondo=marca] .nav-puntos button::after{background:rgb(255 255 255 / .3)}
+body[data-fondo=oscuro] .nav-puntos button.on::after,body[data-fondo=marca] .nav-puntos button.on::after{background:#fff}
+@media(max-width:700px){.nav-puntos{display:none}}
+
+/* Quien pidió menos movimiento en su sistema ve todo quieto y el cambio de diapositiva es directo. */
+@media(prefers-reduced-motion:reduce){
+  [data-a],.w>span,.disp-caja[data-a=disp],.tel-ambos .celular,.l-puntos .items li::before{transition:none!important;opacity:1!important;transform:none!important}
+  .w>span.acento{background-size:100% .34em}
+  .m-anim,.m-barras .b i,.flota,.diapo,.diapo.cuadricula,.l-cierre .boton--principal,.barra .numero .rueda{animation:none!important}
+  .m-anim{opacity:1}
+  .m-barras .b i{transform:none}
+  .m-escribiendo{display:none}
+  .progreso i{transition:none}
+}
 
 /* Portada */
 .l-portada{display:grid;gap:40px;align-items:center}
@@ -131,8 +226,8 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 .diapo[data-fondo=oscuro] .puntitos li svg,.diapo[data-fondo=marca] .puntitos li svg{color:#fff}
 .puntitos b{font-weight:600}
 @media(min-width:960px){
-  .l-maqueta{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;height:calc(100dvh - var(--top) - var(--bottom))}
-  .l-maqueta.izquierda{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
+  .l-maqueta{grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:48px;height:calc(100dvh - var(--top) - var(--bottom))}
+  .l-maqueta.izquierda{grid-template-columns:minmax(0,9fr) minmax(0,4fr)}
   .l-maqueta.izquierda .texto{order:2}
   .l-maqueta.centro{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:28px}
   .l-maqueta.centro .texto{max-width:860px;margin:0 auto;text-align:center}
@@ -467,8 +562,11 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
   html,body{height:auto;overflow:visible}
   .barra,.pie,.progreso{display:none}
   .mazo{display:block;height:auto;overflow:visible}
-  .diapo{height:900px;page-break-after:always;break-after:page;overflow:hidden}
-  [data-a]{opacity:1!important;transform:none!important;transition:none!important}
+  .mazo{position:static}
+  .diapo{position:relative;inset:auto;visibility:visible;height:900px;page-break-after:always;break-after:page;overflow:hidden;animation:none!important}
+  [data-a],.w>span,.disp-caja,.tel-ambos .celular,.m-anim,.m-barras .b i{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+  .m-escribiendo{display:none}
+  .diapo::before{display:none}
 }
 </style>
 </head>
@@ -480,6 +578,7 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 <main class="mazo" id="mazo" aria-roledescription="presentación"></main>
 <footer class="pie">
   <span class="ayuda" id="ayuda"></span>
+  <nav class="nav-puntos" id="nav-puntos" aria-label="Diapositivas"></nav>
   <div class="flechas">
     <button class="boton boton--secundario boton--icono" id="ant" aria-label="Diapositiva anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
     <button class="boton boton--principal boton--icono" id="sig" aria-label="Diapositiva siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -499,6 +598,26 @@ const P = D.presentacion || {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Texto con formato mínimo: **palabra** va en el color de acento y los saltos de línea se respetan. */
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<span class="acento">$1</span>').replace(/\n/g, '<br>');
+/* Título animado: cada palabra va en su máscara (.w) y entra en orden (--i). Las de **acento** se subrayan después. */
+const tit = s => { let i = 0; return String(s ?? '').split('\n').map(linea => {
+  const ws = []; let finPrevio = ' '; // pega: la palabra va junto a la anterior (un punto o una coma después de un acento)
+  for (const trozo of linea.split(/(\*\*.+?\*\*)/)) {
+    if (!trozo) continue;
+    const ac = /^\*\*(.+)\*\*$/.exec(trozo), txt = ac ? ac[1] : trozo;
+    let primera = true;
+    for (const w of txt.split(/\s+/)) { if (!w) continue; ws.push({ txt: w, ac: !!ac, pega: primera && ws.length > 0 && !/^\s/.test(txt) && !/\s$/.test(finPrevio) }); primera = false; }
+    finPrevio = trozo;
+  }
+  let html = '';
+  ws.forEach((w, k) => {
+    const sig = ws[k + 1], une = w.ac && sig?.ac && !sig.pega; // palabras seguidas de un mismo acento: un resaltado continuo
+    const sp = `<span class="${w.ac ? 'acento' : ''}${une ? ' une' : ''}" style="--i:${i++}">${esc(w.txt)}</span>`;
+    if (w.pega) { html = html.replace(/<\/span>$/, sp + '</span>'); return; }
+    const antUne = k > 0 && ws[k - 1].ac && w.ac;
+    html += (k === 0 ? '' : antUne ? '&#8203;' : ' ') + `<span class="w${une ? ' une' : ''}">${sp}</span>`;
+  });
+  return html;
+}).join('<br>'); };
 const lista = a => Array.isArray(a) ? a : [];
 const ICONOS = {
   buscar:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
@@ -596,8 +715,8 @@ const menuCab = (m, extra = '') => `
     <span class="iconos"><span class="ocultable">${ico('buscar')}</span><span class="ocultable">${ico('usuario')}</span>${extra}</span>
   </header>`;
 const carro = n => `<span class="carro">${ico('carro')}${n ? `<b>${esc(n)}</b>` : ''}</span>`;
-const producto = p => `
-  <div class="m-prod">
+const producto = (p, k = 0) => `
+  <div class="m-prod m-anim" style="--k:${k}">
     <div style="position:relative">${img(p.imagen, p.nombre)}${p.etiqueta ? `<span class="m-badge">${esc(p.etiqueta)}</span>` : ''}</div>
     <p class="nom">${esc(p.nombre)}</p>
     ${p.detalle ? `<p class="det">${esc(p.detalle)}</p>` : ''}
@@ -614,8 +733,8 @@ const PANTALLAS = {
       ? `<section class="m-banner con-foto">${img(b.imagen, b.titulo)}<div class="txt">${b.etiqueta ? `<span class="m-etq">${esc(b.etiqueta)}</span>` : ''}<h1>${esc(b.titulo)}</h1>${b.texto ? `<p>${esc(b.texto)}</p>` : ''}${b.boton ? `<span><span class="m-btn">${esc(b.boton)}</span></span>` : ''}</div></section>`
       : `<section class="m-banner"><div class="txt">${b.etiqueta ? `<span class="m-etq">${esc(b.etiqueta)}</span>` : ''}<h1>${esc(b.titulo)}</h1>${b.texto ? `<p class="m-sec">${esc(b.texto)}</p>` : ''}${b.boton ? `<span><span class="m-btn">${esc(b.boton)}</span></span>` : ''}</div>${img(null, C.nombre)}</section>`; })()}
     ${lista(s.categorias).length ? `<section class="m-seccion" style="padding-bottom:0"><div class="m-cats">${lista(s.categorias).map(c => `<span class="m-chip">${esc(c)}</span>`).join('')}</div></section>` : ''}
-    <section class="m-seccion"><h2>${esc(s.productos_titulo || 'Destacados')}<small>Ver todo</small></h2><div class="m-grilla">${lista(s.productos).map(producto).join('')}</div></section>
-    ${lista(s.beneficios).length ? `<div class="m-beneficios">${lista(s.beneficios).map((b, i) => `<div>${ico(['camion','tarjeta','escudo'][i % 3])}<span>${esc(b)}</span></div>`).join('')}</div>` : ''}
+    <section class="m-seccion"><h2>${esc(s.productos_titulo || 'Destacados')}<small>Ver todo</small></h2><div class="m-grilla">${lista(s.productos).map((p, k) => producto(p, k + 1)).join('')}</div></section>
+    ${lista(s.beneficios).length ? `<div class="m-beneficios">${lista(s.beneficios).map((b, i) => `<div class="m-anim" style="--k:${i + 4}">${ico(['camion','tarjeta','escudo'][i % 3])}<span>${esc(b)}</span></div>`).join('')}</div>` : ''}
     ${pie()}`,
 
   'tienda-producto': s => { const p = s.producto || {}; const fotos = lista(p.imagenes).length ? lista(p.imagenes) : [p.imagen, p.imagen, p.imagen, p.imagen]; return `
@@ -634,16 +753,16 @@ const PANTALLAS = {
         ${p.envio ? `<div class="envio">${ico('camion')}<span>${esc(p.envio)}</span></div>` : ''}
       </div>
     </section>
-    ${lista(s.relacionados).length ? `<section class="m-seccion" style="border-top:1px solid var(--c-linea)"><h2>${esc(s.relacionados_titulo || 'También te puede gustar')}</h2><div class="m-grilla">${lista(s.relacionados).slice(0, 4).map(producto).join('')}</div></section>` : ''}
+    ${lista(s.relacionados).length ? `<section class="m-seccion" style="border-top:1px solid var(--c-linea)"><h2>${esc(s.relacionados_titulo || 'También te puede gustar')}</h2><div class="m-grilla">${lista(s.relacionados).slice(0, 4).map((p, k) => producto(p, k + 2)).join('')}</div></section>` : ''}
     ${pie()}`; },
 
   'tienda-carrito': s => `
     ${menuCab(s.menu, carro(lista(s.items).length))}
     <section class="m-carrito">
-      <div><h1>${esc(s.titulo || 'Tu carrito')}</h1>${lista(s.items).map(it => `
-        <div class="m-item">${img(it.imagen, it.nombre)}<div><p class="nom">${esc(it.nombre)}</p>${it.detalle ? `<p class="det">${esc(it.detalle)}</p>` : ''}<p class="cant">Cantidad: ${esc(it.cantidad ?? 1)}</p></div><span class="m-precio">${esc(it.precio)}</span></div>`).join('')}
+      <div><h1>${esc(s.titulo || 'Tu carrito')}</h1>${lista(s.items).map((it, k) => `
+        <div class="m-item m-anim" style="--k:${k}">${img(it.imagen, it.nombre)}<div><p class="nom">${esc(it.nombre)}</p>${it.detalle ? `<p class="det">${esc(it.detalle)}</p>` : ''}<p class="cant">Cantidad: ${esc(it.cantidad ?? 1)}</p></div><span class="m-precio">${esc(it.precio)}</span></div>`).join('')}
       </div>
-      <aside class="m-resumen">
+      <aside class="m-resumen m-anim" style="--k:2">
         <h3>Resumen</h3>
         ${lista(s.resumen).map(([a, b]) => `<div class="fila"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}
         <div class="total"><span>Total</span><span>${esc(s.total)}</span></div>
@@ -660,7 +779,7 @@ const PANTALLAS = {
         <div class="bts">${h.boton ? `<span class="m-btn">${esc(h.boton)}</span>` : ''}${h.boton2 ? `<span class="m-btn sec">${esc(h.boton2)}</span>` : ''}</div></div>
       ${img(h.imagen, C.nombre)}
     </section>
-    ${lista(sv.items).length ? `<section class="m-seccion" style="background:var(--c-fondo-app)"><h2>${esc(sv.titulo || 'Servicios')}</h2><div class="m-servicios">${lista(sv.items).map(i => `<div class="m-servicio"><h3>${esc(i.titulo)}</h3><p>${esc(i.texto)}</p>${i.precio ? `<span class="m-precio">${esc(i.precio)}</span>` : ''}</div>`).join('')}</div></section>` : ''}
+    ${lista(sv.items).length ? `<section class="m-seccion" style="background:var(--c-fondo-app)"><h2>${esc(sv.titulo || 'Servicios')}</h2><div class="m-servicios">${lista(sv.items).map((i, k) => `<div class="m-servicio m-anim" style="--k:${k + 2}"><h3>${esc(i.titulo)}</h3><p>${esc(i.texto)}</p>${i.precio ? `<span class="m-precio">${esc(i.precio)}</span>` : ''}</div>`).join('')}</div></section>` : ''}
     ${s.testimonio ? `<section class="m-testimonio"><blockquote>“${esc(s.testimonio.texto)}”</blockquote><cite>${esc(s.testimonio.autor)}</cite></section>` : ''}
     ${s.contacto ? `<section class="m-contacto"><div><h2>${esc(s.contacto.titulo)}</h2>${s.contacto.texto ? `<p>${esc(s.contacto.texto)}</p>` : ''}</div>${s.contacto.boton ? `<span class="m-btn">${esc(s.contacto.boton)}</span>` : ''}</section>` : ''}
     ${pie()}`; },
@@ -668,21 +787,21 @@ const PANTALLAS = {
   'panel': s => sistema(s, () => { const m = s.metrica || {}; const g = s.grafico; const l = s.lista; const max = Math.max(1, ...lista(g?.valores).map(Number));
     const dest = g?.destacar ?? lista(g?.valores).length - 1; return `
     <div class="m-bento">
-      <div class="m-caja m-heroe"><h3>${esc(m.nombre)}</h3><p class="valor">${esc(m.valor)}</p>${m.detalle ? `<p class="det${/^[-−]/.test(m.detalle) ? ' baja' : ''}">${esc(m.detalle)}</p>` : ''}
-        ${lista(s.metricas).length ? `<div class="m-chicas">${lista(s.metricas).slice(0, 3).map(x => `<div><span>${esc(x.nombre)}</span><b>${esc(x.valor)}</b></div>`).join('')}</div>` : ''}</div>
-      ${g ? `<div class="m-caja"><h3>${esc(g.titulo)}${g.total ? `<span style="color:var(--c-texto)">${esc(g.total)}</span>` : ''}</h3><div class="m-barras">${lista(g.valores).map((v, i) => `<div class="b${i === dest ? ' on' : ''}">${i === dest && g.valor_destacado ? `<small>${esc(g.valor_destacado)}</small>` : ''}<i style="height:${Math.max(4, Number(v) / max * 100)}%"></i><em>${esc(lista(g.etiquetas)[i] ?? '')}</em></div>`).join('')}</div></div>` : ''}
+      <div class="m-caja m-heroe m-anim"><h3>${esc(m.nombre)}</h3><p class="valor" data-contar>${esc(m.valor)}</p>${m.detalle ? `<p class="det${/^[-−]/.test(m.detalle) ? ' baja' : ''}">${esc(m.detalle)}</p>` : ''}
+        ${lista(s.metricas).length ? `<div class="m-chicas">${lista(s.metricas).slice(0, 3).map(x => `<div><span>${esc(x.nombre)}</span><b data-contar>${esc(x.valor)}</b></div>`).join('')}</div>` : ''}</div>
+      ${g ? `<div class="m-caja m-anim" style="--k:1"><h3>${esc(g.titulo)}${g.total ? `<span style="color:var(--c-texto)">${esc(g.total)}</span>` : ''}</h3><div class="m-barras">${lista(g.valores).map((v, i) => `<div class="b${i === dest ? ' on' : ''}" style="--k:${i}">${i === dest && g.valor_destacado ? `<small>${esc(g.valor_destacado)}</small>` : ''}<i style="height:${Math.max(4, Number(v) / max * 100)}%"></i><em>${esc(lista(g.etiquetas)[i] ?? '')}</em></div>`).join('')}</div></div>` : ''}
     </div>
-    ${l ? `<div class="m-caja m-lista"><h3>${esc(l.titulo || 'Te necesita')}<span>${lista(l.items).length}</span></h3>${lista(l.items).map(it => `<div class="fila"><div>${esc(it.texto)}${it.detalle ? `<span>${esc(it.detalle)}</span>` : ''}</div>${it.estado ? `<span class="m-estado ${claseEstado(it.estado)}">${esc(it.estado)}</span>` : ''}</div>`).join('')}</div>` : ''}`; }),
+    ${l ? `<div class="m-caja m-lista m-anim" style="--k:2"><h3>${esc(l.titulo || 'Te necesita')}<span>${lista(l.items).length}</span></h3>${lista(l.items).map((it, k) => `<div class="fila m-anim" style="--k:${k + 3}"><div>${esc(it.texto)}${it.detalle ? `<span>${esc(it.detalle)}</span>` : ''}</div>${it.estado ? `<span class="m-estado ${claseEstado(it.estado)}">${esc(it.estado)}</span>` : ''}</div>`).join('')}</div>` : ''}`; }),
 
   'tabla': s => sistema(s, () => { const cols = lista(s.columnas); const iEst = cols.findIndex(c => /estado/i.test(c)); const nums = cols.map((c, i) => /total|monto|precio|importe|saldo/i.test(c) && i !== iEst); return `
     ${lista(s.filtros).length || s.buscar !== false ? `<div class="m-filtros">${lista(s.filtros).map((f, i) => `<span class="m-chip${i === 0 ? ' on' : ''}">${esc(f)}</span>`).join('')}${s.buscar !== false ? `<span class="buscar">${ico('buscar')}${esc(s.buscar || 'Buscar')}</span>` : ''}</div>` : ''}
     <table class="m-tabla"><thead><tr>${cols.map((c, i) => `<th class="${nums[i] ? 'num' : ''}">${esc(c)}</th>`).join('')}</tr></thead>
-    <tbody>${lista(s.filas).map((f, r) => `<tr class="${r === s.destacar ? 'on' : ''}">${lista(f).map((v, i) => `<td class="c${i}${i === iEst ? ' est' : ''}${nums[i] ? ' num' : ''}">${i === iEst ? `<span class="m-estado ${claseEstado(v)}">${esc(v)}</span>` : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }),
+    <tbody>${lista(s.filas).map((f, r) => `<tr class="m-anim${r === s.destacar ? ' on' : ''}" style="--k:${r}">${lista(f).map((v, i) => `<td class="c${i}${i === iEst ? ' est' : ''}${nums[i] ? ' num' : ''}">${i === iEst ? `<span class="m-estado ${claseEstado(v)}">${esc(v)}</span>` : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }),
 
   'chat': s => `
     <div class="m-chat">
       <div class="cab"><span class="m-ini">${C.logo ? `<img src="${esc(C.logo)}" alt="">` : esc(iniciales(s.contacto || C.nombre))}</span><div><b>${esc(s.contacto || C.nombre)}</b><span>${esc(s.estado || 'en línea')}</span></div></div>
-      <div class="msjs">${s.dia ? `<span class="dia">${esc(s.dia)}</span>` : ''}${lista(s.mensajes).map(m => { const yo = m.de !== 'cliente'; return `<div class="m-burbuja${yo ? ' yo' : ''}">${m.de === 'bot' ? `<span class="auto">${ico('rayo')}${esc(s.etiqueta_bot || 'Respuesta automática')}</span>` : ''}${esc(m.texto)}${m.hora ? `<span class="hora">${esc(m.hora)}</span>` : ''}</div>`; }).join('')}</div>
+      <div class="msjs">${s.dia ? `<span class="dia">${esc(s.dia)}</span>` : ''}${lista(s.mensajes).map((m, k) => { const yo = m.de !== 'cliente'; return `${yo && k ? `<div class="m-escribiendo" style="--k:${k}"><i></i><i></i><i></i></div>` : ''}<div class="m-burbuja m-anim${yo ? ' yo' : ''}" style="--k:${k}">${m.de === 'bot' ? `<span class="auto">${ico('rayo')}${esc(s.etiqueta_bot || 'Respuesta automática')}</span>` : ''}${esc(m.texto)}${m.hora ? `<span class="hora">${esc(m.hora)}</span>` : ''}</div>`; }).join('')}</div>
       <div class="escribir"><div>Escribí un mensaje</div><i>${ico('enviar')}</i></div>
     </div>`,
 
@@ -724,11 +843,11 @@ function navegador(s, url) {
 const celular = s => `<div class="celular"><span class="isla"></span><div class="m-vista">${pantalla(s)}</div></div>`;
 function dispositivo(m) {
   const tipo = m.dispositivo || (m.pantalla?.tipo === 'chat' ? 'celular' : 'escritorio');
-  if (tipo === 'celular') return { w: 414, h: 868, html: celular(m.pantalla) };
+  if (tipo === 'celular') return { w: 414, h: 868, html: `<div class="flota">${celular(m.pantalla)}</div>` };
   if (tipo === 'ambos') {
     const k = .74;
     return { w: 1400, h: 920, html: `<div style="position:absolute;left:0;top:0">${navegador(m.pantalla, m.url)}</div>
-      <div style="position:absolute;left:${1400 - 414 * k}px;top:${920 - 868 * k}px;width:414px;height:868px;transform:scale(${k});transform-origin:0 0">${celular(m.pantalla_celular || m.pantalla)}</div>` };
+      <div class="tel-ambos" style="position:absolute;left:${1400 - 414 * k}px;top:${920 - 868 * k}px;width:414px;height:868px;transform:scale(${k});transform-origin:0 0"><div class="flota">${celular(m.pantalla_celular || m.pantalla)}</div></div>` };
   }
   return { w: 1280, h: 840, html: navegador(m.pantalla, m.url) };
 }
@@ -742,7 +861,7 @@ const DIAPOS = {
       <div>
         ${C.logo && d.mostrar_logo_cliente !== false ? `<div class="cliente-logo" data-a><img src="${esc(C.logo)}" alt="${esc(C.nombre)}"></div>` : ''}
         ${etq(d.etiqueta || P.para || `Propuesta para ${C.nombre}`)}
-        <h1 class="t-gigante" data-a style="--d:1">${fmt(d.titulo)}</h1>
+        <h1 class="t-gigante">${tit(d.titulo)}</h1>
         ${d.subtitulo ? `<p class="bajada secundario" data-a style="--d:2;margin-top:22px">${fmt(d.subtitulo)}</p>` : ''}
         <div class="meta" data-a style="--d:3">
           <div><span>Para</span>${esc(P.para ? P.para.replace(/^para\s+/i, '') : C.nombre)}</div>
@@ -756,7 +875,7 @@ const DIAPOS = {
     <div class="l-maqueta ${esc(d.lado || 'derecha')}">
       <div class="texto">
         ${etq(d.etiqueta)}
-        <h2 class="t-medio" data-a style="--d:1">${fmt(d.titulo)}</h2>
+        <h2 class="t-medio">${tit(d.titulo)}</h2>
         ${d.texto ? `<p class="bajada secundario" data-a style="--d:2">${fmt(d.texto)}</p>` : ''}
         ${lista(d.puntos).length ? `<ul class="puntitos" data-a style="--d:3">${lista(d.puntos).map(p => `<li>${ico('check')}<span>${fmt(p)}</span></li>`).join('')}</ul>` : ''}
       </div>
@@ -765,20 +884,20 @@ const DIAPOS = {
   puntos: d => ({ fondo: 'claro', html: `
     <div class="l-puntos">
       ${etq(d.etiqueta)}
-      <h2 class="t-grande" data-a style="--d:1;max-width:900px">${fmt(d.titulo)}</h2>
+      <h2 class="t-grande" style="max-width:900px">${tit(d.titulo)}</h2>
       ${d.texto ? `<p class="bajada secundario" data-a style="--d:2;margin-top:18px">${fmt(d.texto)}</p>` : ''}
       <ul class="items n${Math.min(4, lista(d.items).length)}">${lista(d.items).map((it, i) => `<li data-a style="--d:${i + 2}"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${fmt(it.titulo)}</h3>${it.texto ? `<p class="secundario">${fmt(it.texto)}</p>` : ''}</li>`).join('')}</ul>
     </div>` }),
   frase: d => ({ fondo: 'oscuro', cuadricula: true, html: `
     <div class="l-frase">
       ${etq(d.etiqueta)}
-      <h2 class="t-grande" data-a style="--d:1">${fmt(d.titulo)}</h2>
-      ${d.texto ? `<p class="bajada secundario" data-a style="--d:2">${fmt(d.texto)}</p>` : ''}
+      <h2 class="t-grande">${tit(d.titulo)}</h2>
+      ${d.texto ? `<p class="bajada secundario" data-a style="--d:${3 + Math.round(String(d.titulo || '').split(/\s+/).length * .8)}">${fmt(d.texto)}</p>` : ''}
     </div>` }),
   cierre: d => { const c = P.contacto || {}; const wa = c.whatsapp ? `https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(c.mensaje || `Hola! Vi la propuesta para ${C.nombre} y quiero avanzar.`)}` : null; return { fondo: 'marca', html: `
     <div class="l-cierre">
       ${etq(d.etiqueta)}
-      <h2 class="t-gigante" data-a style="--d:1">${fmt(d.titulo)}</h2>
+      <h2 class="t-gigante">${tit(d.titulo)}</h2>
       ${d.texto ? `<p class="bajada secundario" data-a style="--d:2;margin-top:22px">${fmt(d.texto)}</p>` : ''}
       ${lista(d.pasos).length ? `<ol class="pasos" data-a style="--d:3;--n:${lista(d.pasos).length}">${lista(d.pasos).map(p => `<li>${fmt(p)}</li>`).join('')}</ol>` : ''}
       <div class="acciones" data-a style="--d:4">
@@ -839,57 +958,115 @@ function recorrer(sec) {
   }
 }
 
+/* ---------- números que cuentan ---------- */
+/* Los valores marcados con data-contar suben desde cero respetando el formato ("$ 2.846.300", "94%", "4,8"). */
+function contar(sec) {
+  for (const el of sec.querySelectorAll('[data-contar]')) {
+    el._orig ??= el.textContent;
+    const orig = el._orig, mm = /\d[\d.]*(,\d+)?/.exec(orig);
+    if (!mm || reduce) { el.textContent = orig; continue; }
+    const dec = mm[1] ? mm[1].length - 1 : 0, agrupa = mm[0].includes('.') || (!mm[1] && mm[0].length > 4);
+    const meta = parseFloat(mm[0].replace(/\./g, '').replace(',', '.'));
+    const f = v => orig.slice(0, mm.index) + v.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: agrupa }) + orig.slice(mm.index + mm[0].length);
+    el.textContent = f(0);
+    const t0 = performance.now() + (parseFloat(getComputedStyle(sec).getPropertyValue('--base')) || 0) + 900, dur = 1500;
+    const paso = t => { if (!sec.classList.contains('vista')) { el.textContent = orig; return; } const p = Math.max(0, Math.min(1, (t - t0) / dur)); el.textContent = p >= 1 ? orig : f(meta * (1 - (1 - p) ** 4)); if (p < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
+}
+
 /* ---------- navegación ---------- */
+/* Las diapositivas están apiladas. ir(i) hace salir la actual (se achica hacia atrás) y entrar la nueva como una cortina
+   que barre en la dirección del avance. Al volver a una diapositiva, sus animaciones se repiten. */
 let actual = -1;
 const numero = document.getElementById('numero'), barra = document.getElementById('barra-progreso');
 const ant = document.getElementById('ant'), sig = document.getElementById('sig'), ayuda = document.getElementById('ayuda');
+const puntosNav = document.getElementById('nav-puntos');
+puntosNav.innerHTML = secciones.map((_, i) => `<button type="button" data-ir="${i}" aria-label="Ir a la diapositiva ${i + 1}"></button>`).join('');
 const tactil = matchMedia('(pointer:coarse)').matches;
 ayuda.textContent = tactil ? 'Deslizá para avanzar' : 'Usá las flechas del teclado para avanzar';
-const ir = (i, suave = true) => { i = Math.max(0, Math.min(secciones.length - 1, i)); mazo.scrollTo({ left: i * mazo.clientWidth, behavior: suave && !reduce ? 'smooth' : 'auto' }); };
-function marcar(i) {
+const CLASES = ['activa', 'sale', 'entra-sig', 'entra-ant', 'sale-sig', 'sale-ant', 'vista'];
+const relojes = new Map();
+const reiniciar = sec => { sec.classList.remove(...CLASES); sec.scrollTop = 0; for (const v of sec.querySelectorAll('.disp[data-recorrer] .m-vista')) v.scrollTop = 0; for (const e of sec.querySelectorAll('.disp-escala')) e.style.transform = ''; };
+function ir(i, animar = true) {
+  i = Math.max(0, Math.min(secciones.length - 1, i));
   if (i === actual) return;
+  const prev = actual >= 0 ? secciones[actual] : null, nueva = secciones[i], dir = i > actual ? 'sig' : 'ant';
+  const anim = animar && prev && !reduce;
+  for (const sec of secciones) if (sec !== prev && sec !== nueva && sec.classList.contains('activa')) reiniciar(sec);
+  clearTimeout(relojes.get(nueva)); reiniciar(nueva);
+  if (prev) {
+    clearTimeout(relojes.get(prev));
+    if (anim) { prev.classList.remove('activa', 'entra-sig', 'entra-ant'); prev.classList.add('sale', 'sale-' + dir); relojes.set(prev, setTimeout(() => reiniciar(prev), 1000)); }
+    else reiniciar(prev);
+  }
+  nueva.style.setProperty('--base', anim ? '480ms' : '0ms');
+  void nueva.offsetWidth;
+  nueva.classList.add('activa');
+  if (anim) {
+    nueva.classList.add('entra-' + dir);
+    clearTimeout(nueva._fin); nueva._fin = setTimeout(() => nueva.classList.remove('entra-sig', 'entra-ant'), 980);
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (secciones[actual] === nueva) { nueva.classList.add('vista'); contar(nueva); recorrer(nueva); } }));
   actual = i;
-  const sec = secciones[i];
-  sec.classList.add('vista');
-  document.body.dataset.fondo = sec.dataset.fondo;
-  numero.textContent = `${String(i + 1).padStart(2, '0')} / ${String(secciones.length).padStart(2, '0')}`;
+  document.body.dataset.fondo = nueva.dataset.fondo;
+  numero.innerHTML = `<span class="rueda">${String(i + 1).padStart(2, '0')}</span>&nbsp;/&nbsp;${String(secciones.length).padStart(2, '0')}`;
   barra.style.width = ((i + 1) / secciones.length * 100) + '%';
+  [...puntosNav.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
   ant.disabled = i === 0; sig.disabled = i === secciones.length - 1;
   if (i > 0) ayuda.classList.add('oculta');
   try { history.replaceState(null, '', '#diapositiva-' + (i + 1)); } catch (e) {}
-  recorrer(sec);
 }
-const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) marcar(secciones.indexOf(e.target)); }, { root: mazo, threshold: .6 });
-secciones.forEach(s => io.observe(s));
+window.presentacion = { ir, total: secciones.length, get actual() { return actual; } };
 ant.addEventListener('click', () => ir(actual - 1));
 sig.addEventListener('click', () => ir(actual + 1));
-mazo.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(+b.dataset.ir); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(+b.dataset.ir); });
 addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
+  const enBoton = e.target.closest?.('a,button');
+  if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !enBoton)) { e.preventDefault(); ir(actual + 1); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
   else if (e.key === 'Home') { e.preventDefault(); ir(0); }
   else if (e.key === 'End') { e.preventDefault(); ir(secciones.length - 1); }
 });
-/* Rueda del mouse: si la diapositiva (o la pantalla de la maqueta) no tiene más para bajar, pasa a la siguiente. */
+/* Rueda o trackpad: si la diapositiva (o la pantalla de la maqueta) no tiene más para bajar, pasa a la siguiente. */
 let frenoRueda = 0;
 mazo.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-  for (let n = e.target; n && n !== mazo; n = n.parentElement) {
+  const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY), delta = horiz ? e.deltaX : e.deltaY;
+  if (!horiz) for (let n = e.target; n && n !== mazo; n = n.parentElement) {
     if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) {
       const arriba = n.scrollTop <= 0, abajo = n.scrollTop + n.clientHeight >= n.scrollHeight - 2;
-      if ((e.deltaY > 0 && !abajo) || (e.deltaY < 0 && !arriba)) return;
+      if ((delta > 0 && !abajo) || (delta < 0 && !arriba)) return;
     }
   }
   e.preventDefault();
-  const ahora = Date.now(); if (ahora < frenoRueda || Math.abs(e.deltaY) < 12) return;
-  frenoRueda = ahora + 750; ir(actual + (e.deltaY > 0 ? 1 : -1));
+  const ahora = Date.now(); if (Math.abs(delta) < 12) return;
+  const listo = ahora >= frenoRueda; frenoRueda = ahora + (listo ? 1100 : 250);
+  if (listo) ir(actual + (delta > 0 ? 1 : -1));
 }, { passive: false });
+/* Deslizar con el dedo (o arrastrar con el mouse) hacia un costado. */
+let toque = null;
+mazo.addEventListener('pointerdown', e => { if (!e.target.closest('a,button')) toque = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+addEventListener('pointerup', e => {
+  if (!toque) return; const dx = e.clientX - toque.x, dy = e.clientY - toque.y, rapido = Date.now() - toque.t < 900; toque = null;
+  if (rapido && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) ir(actual + (dx < 0 ? 1 : -1));
+});
+addEventListener('pointercancel', () => { toque = null; });
+/* La maqueta de la diapositiva activa se inclina apenas siguiendo el mouse. */
+if (!tactil && !reduce) {
+  let pend = null, cola = false;
+  addEventListener('pointermove', e => {
+    pend = e; if (cola) return; cola = true;
+    requestAnimationFrame(() => { cola = false; const ev = pend; const sec = secciones[actual]; if (!sec?.classList.contains('vista')) return;
+      const x = ev.clientX / innerWidth - .5, y = ev.clientY / innerHeight - .5;
+      for (const el of sec.querySelectorAll('.disp-escala')) el.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 5}deg)`; });
+  });
+}
 
 /* Arranque: abre en la diapositiva del enlace (#diapositiva-3) o en la primera. */
 const m = /^#diapositiva-(\d+)$/.exec(location.hash);
 ajustar();
-requestAnimationFrame(() => { const i = m ? +m[1] - 1 : 0; ir(i, false); if (i === 0) marcar(0); });
+ir(m ? +m[1] - 1 : 0, false);
 addEventListener('hashchange', () => { const h = /^#diapositiva-(\d+)$/.exec(location.hash); if (h && +h[1] - 1 !== actual) ir(+h[1] - 1); });
 }
 </script>
