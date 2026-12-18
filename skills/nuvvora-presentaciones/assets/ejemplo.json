@@ -1,0 +1,91 @@
+{
+  "cliente": {
+    "nombre": "Bodega Los Álamos",
+    "rubro": "vinoteca con venta online",
+    "logo": null,
+    "dominio": "losalamosvinos.com.ar",
+    "redes": ["@losalamosvinos", "Chacras de Coria, Mendoza"],
+    "tipografia": "DM Sans",
+    "tipografia_titulos": "Fraunces",
+    "radio": 6,
+    "colores": { "primario": "#6b1d2f", "fondo": "#fbf8f5", "texto": "#22171a" }
+  },
+  "presentacion": {
+    "titulo": "Tu vinoteca online",
+    "descripcion": "Cómo se vería la tienda online de Bodega Los Álamos y el panel para manejar pedidos y stock.",
+    "fecha": "18/12/2026",
+    "contacto": { "nombre": "Ignacio", "whatsapp": "5492615754512", "mensaje": "Hola Ignacio! Vi la propuesta de la tienda online y quiero avanzar." }
+  },
+  "diapositivas": [
+    {
+      "tipo": "portada",
+      "titulo": "Tu vinoteca, abierta **las 24 horas**",
+      "subtitulo": "Una tienda online con tus vinos, tus precios y tu stock real, y un panel para manejar los pedidos sin planillas.",
+      "maqueta": { "dispositivo": "ambos", "pantalla": { "tipo": "tienda-inicio", "aviso": "Envío gratis en Mendoza desde $ 60.000", "menu": ["Tintos", "Blancos", "Espumantes", "Cajas regalo", "Club"], "banner": { "etiqueta": "Cosecha 2024", "titulo": "Vinos de finca, directo a tu mesa", "texto": "Elegí, pagá en cuotas y recibilo mañana.", "boton": "Ver la tienda" }, "categorias": ["Malbec", "Cabernet Franc", "Blend", "Chardonnay", "Rosado"], "productos_titulo": "Los más pedidos", "productos": [ { "nombre": "Álamos Reserva Malbec", "detalle": "750 ml · Luján de Cuyo", "precio": "$ 18.900", "precio_anterior": "$ 22.000", "etiqueta": "15% OFF" }, { "nombre": "Gran Álamos Blend", "detalle": "750 ml · Valle de Uco", "precio": "$ 34.500" }, { "nombre": "Álamos Rosé", "detalle": "750 ml · Malbec rosado", "precio": "$ 12.800" }, { "nombre": "Caja Degustación x3", "detalle": "Malbec, Blend y Chardonnay", "precio": "$ 52.000", "etiqueta": "Regalo" } ] } }
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "La tienda",
+      "titulo": "Tus vinos, con la cara de **tu bodega**",
+      "texto": "La portada muestra lo que más se vende y las promos del mes. Cambiás una foto o un precio desde el panel y se actualiza al instante.",
+      "puntos": ["Precios y stock sincronizados con el depósito", "Cuotas sin interés con Mercado Pago", "Se ve perfecto en el celular, donde compra la mayoría"],
+      "dispositivo": "escritorio",
+      "recorrer": true,
+      "pantalla": { "tipo": "tienda-inicio", "aviso": "Envío gratis en Mendoza desde $ 60.000", "menu": ["Tintos", "Blancos", "Espumantes", "Cajas regalo", "Club"], "banner": { "etiqueta": "Cosecha 2024", "titulo": "Vinos de finca, directo a tu mesa", "texto": "Elegí, pagá en cuotas y recibilo mañana en Mendoza o en 72 horas en todo el país.", "boton": "Ver la tienda" }, "categorias": ["Malbec", "Cabernet Franc", "Blend", "Chardonnay", "Rosado", "Espumantes"], "productos_titulo": "Los más pedidos", "productos": [ { "nombre": "Álamos Reserva Malbec", "detalle": "750 ml · Luján de Cuyo", "precio": "$ 18.900", "precio_anterior": "$ 22.000", "etiqueta": "15% OFF", "cuotas": "3 cuotas sin interés" }, { "nombre": "Gran Álamos Blend", "detalle": "750 ml · Valle de Uco", "precio": "$ 34.500", "cuotas": "6 cuotas sin interés" }, { "nombre": "Álamos Rosé", "detalle": "750 ml · Malbec rosado", "precio": "$ 12.800" }, { "nombre": "Caja Degustación x3", "detalle": "Malbec, Blend y Chardonnay", "precio": "$ 52.000", "etiqueta": "Regalo" }, { "nombre": "Álamos Cabernet Franc", "detalle": "750 ml · Gualtallary", "precio": "$ 24.300" }, { "nombre": "Álamos Chardonnay", "detalle": "750 ml · Tupungato", "precio": "$ 16.400" }, { "nombre": "Extra Brut Nature", "detalle": "750 ml · Método tradicional", "precio": "$ 21.700" }, { "nombre": "Magnum Malbec 1,5 L", "detalle": "Edición limitada", "precio": "$ 41.000", "etiqueta": "Últimas" } ], "beneficios": ["Envío en 24 h en Mendoza", "Hasta 6 cuotas sin interés", "Compra protegida"] }
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "Cada vino",
+      "titulo": "Una ficha que **vende por vos**",
+      "texto": "Notas de cata, maridaje y variantes de tamaño. El cliente elige y paga sin tener que escribirte.",
+      "lado": "izquierda",
+      "dispositivo": "celular",
+      "recorrer": true,
+      "pantalla": { "tipo": "tienda-producto", "menu": ["Tintos", "Blancos", "Espumantes", "Cajas regalo"], "migas": ["Tintos", "Malbec"], "producto": { "marca": "Línea Reserva", "nombre": "Álamos Reserva Malbec 2022", "precio": "$ 18.900", "precio_anterior": "$ 22.000", "cuotas": "3 cuotas sin interés de $ 6.300", "descripcion": "Rojo violáceo intenso, con frutos rojos maduros y un final de vainilla por sus 12 meses en roble francés. Ideal con carnes a la parrilla.", "variantes": [ { "nombre": "Tamaño", "opciones": ["750 ml", "Magnum 1,5 L"] }, { "nombre": "Presentación", "opciones": ["Botella", "Caja x6 (10% OFF)"] } ], "envio": "Llega mañana a Chacras de Coria" }, "relacionados": [ { "nombre": "Gran Álamos Blend", "precio": "$ 34.500" }, { "nombre": "Álamos Cabernet Franc", "precio": "$ 24.300" } ] }
+    },
+    {
+      "tipo": "frase",
+      "etiqueta": "El cambio",
+      "titulo": "Hoy los pedidos llegan por WhatsApp y se anotan en un cuaderno. Con la tienda, **llegan pagos y ordenados**.",
+      "texto": "Sin transferencias por confirmar ni stock que no coincide."
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "El panel",
+      "titulo": "Todo tu negocio **en una pantalla**",
+      "texto": "Ventas del día, pedidos por preparar y vinos con poco stock. Lo abrís a la mañana y sabés qué hacer.",
+      "puntos": ["Aviso automático cuando un vino baja de 12 botellas", "Ventas por canal: tienda, local y mayoristas"],
+      "pantalla": { "tipo": "panel", "menu": ["Inicio", "Pedidos", "Productos", "Clientes", "Reportes", "Configuración"], "usuario": "Martina Gil", "titulo": "Buen día, Martina", "subtitulo": "Jueves 18/12 · 9 pedidos para preparar hoy", "periodo": "12 al 18 dic", "accion": "Cargar venta", "metrica": { "nombre": "Ventas de la semana", "valor": "$ 2.846.300", "detalle": "+18% vs semana anterior" }, "metricas": [ { "nombre": "Pedidos", "valor": "64" }, { "nombre": "Ticket promedio", "valor": "$ 44.470" }, { "nombre": "Clientes nuevos", "valor": "21" } ], "grafico": { "titulo": "Ventas por día", "valores": [310, 280, 395, 360, 520, 610, 371], "etiquetas": ["Vie", "Sáb", "Dom", "Lun", "Mar", "Mié", "Jue"], "destacar": 5, "valor_destacado": "$ 610 mil" }, "lista": { "titulo": "Te necesita", "items": [ { "texto": "Álamos Rosé", "detalle": "Quedan 8 botellas", "estado": "Stock bajo" }, { "texto": "Pedido #2187 · Lucía Ferrari", "detalle": "Caja Degustación x3 · retiro en el local", "estado": "Por preparar" }, { "texto": "Pedido #2184 · Hotel Sierras", "detalle": "24 botellas · mayorista", "estado": "Pago pendiente" } ] } }
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "Pedidos",
+      "titulo": "Cada pedido, **de pago a entrega**",
+      "texto": "El estado cambia solo cuando entra el pago y cuando sale el envío. El cliente recibe el aviso sin que nadie lo mande.",
+      "lado": "centro",
+      "dispositivo": "ambos",
+      "pantalla": { "tipo": "tabla", "menu": ["Inicio", "Pedidos", "Productos", "Clientes", "Reportes"], "activo": 1, "usuario": "Martina Gil", "titulo": "Pedidos", "subtitulo": "64 esta semana", "accion": "Nuevo pedido", "filtros": ["Todos", "Por preparar", "En camino", "Entregados"], "buscar": "Buscar cliente o número", "columnas": ["N°", "Cliente", "Fecha", "Canal", "Total", "Estado"], "filas": [ ["#2188", "Julián Ortega", "18/12", "Tienda", "$ 56.700", "Pagado"], ["#2187", "Lucía Ferrari", "18/12", "Tienda", "$ 52.000", "Por preparar"], ["#2186", "Diego Sosa", "17/12", "WhatsApp", "$ 37.800", "En camino"], ["#2185", "Carla Méndez", "17/12", "Tienda", "$ 18.900", "Entregado"], ["#2184", "Hotel Sierras", "17/12", "Mayorista", "$ 412.000", "Pago pendiente"], ["#2183", "Pablo Ruiz", "16/12", "Local", "$ 24.300", "Entregado"], ["#2182", "Ana Lucero", "16/12", "Tienda", "$ 69.000", "Cancelado"] ], "destacar": 1 }
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "Atención",
+      "titulo": "Las preguntas de siempre, **respondidas solas**",
+      "texto": "El asistente de WhatsApp consulta el mismo stock y los mismos precios de la tienda, y pasa a una persona cuando hace falta.",
+      "dispositivo": "celular",
+      "pantalla": { "tipo": "chat", "contacto": "Bodega Los Álamos", "estado": "Responde al instante", "dia": "Hoy", "mensajes": [ { "de": "cliente", "texto": "Hola! Tienen el Reserva Malbec en magnum?", "hora": "21:14" }, { "de": "bot", "texto": "Hola! Sí, nos quedan 6 magnum de Reserva Malbec 2022 a $ 41.000. ¿Te lo reservo?", "hora": "21:14" }, { "de": "cliente", "texto": "Dale, y llega mañana a Godoy Cruz?", "hora": "21:15" }, { "de": "bot", "texto": "Si lo pagás antes de las 12 llega mañana por la tarde, con envío gratis. Te dejo el link de pago:\nlosalamosvinos.com.ar/p/2189", "hora": "21:15" }, { "de": "cliente", "texto": "Listo, pagado", "hora": "21:17" }, { "de": "bot", "texto": "Recibimos tu pago. Te avisamos por acá cuando salga el envío.", "hora": "21:17" } ] }
+    },
+    {
+      "tipo": "puntos",
+      "etiqueta": "Qué incluye",
+      "titulo": "Todo lo que se pone en marcha",
+      "items": [ { "titulo": "Tienda online", "texto": "Catálogo, ficha de cada vino, carrito y pago con Mercado Pago." }, { "titulo": "Panel de gestión", "texto": "Pedidos, stock por depósito, precios y clientes en un solo lugar." }, { "titulo": "WhatsApp automático", "texto": "Respuestas con stock real y avisos de pago y envío." }, { "titulo": "Carga de tus datos", "texto": "Subimos tus vinos, fotos y precios actuales. Arrancás con todo listo." } ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿La ponemos **en marcha**?",
+      "texto": "En tres semanas tenés la tienda vendiendo y a tu equipo usando el panel.",
+      "pasos": ["Charla de 30 minutos para ajustar la propuesta", "Cargamos tus vinos, fotos y precios", "Lanzamos la tienda y capacitamos al equipo"],
+      "boton": "Quiero avanzar"
+    }
+  ]
+}

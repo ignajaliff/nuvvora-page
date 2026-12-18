@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITULO__</title>
+<meta name="claude:search" content="__BUSQUEDA__">
+<meta name="description" content="__DESCRIPCION__">
+<meta property="og:title" content="__TITULO__">
+<meta property="og:description" content="__DESCRIPCION__">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Plantilla de presentaciones de Nuvvora.
+  No se edita a mano por presentación: el contenido sale del bloque <script id="datos"> del final,
+  que arma scripts/armar.py (o el sistema de gestión) a partir de un JSON con el formato de references/esquema.md.
+  Partes: 1) sistema visual de Nuvvora (copiado de app/tokens.css del sitio), 2) diapositivas,
+  3) maquetas (dispositivos y pantallas con los colores del cliente), 4) script que dibuja y navega.
+-->
+<style>
+/* ===================== 1. Sistema visual de Nuvvora ===================== */
+:root{
+  color-scheme:light;
+  --brand:#026eff;--brand-dark:#0058cc;--brand-light:#f0f6ff;
+  --ink:#141a21;--ink-soft:#637381;--bg:#fff;--bg-alt:#f4f6f8;
+  --line:rgb(145 158 171 / .32);--line-strong:rgb(145 158 171 / .4);
+  --ok:#118d57;--err:#b71d18;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --radius-tag:4px;--radius-btn:8px;
+  --pad:20px;--top:64px;--bottom:76px;
+}
+@media(min-width:768px){:root{--pad:40px;--top:72px;--bottom:84px}}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.etiqueta{font-size:12px;font-weight:500;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+@media(min-width:768px){.etiqueta{font-size:13px}}
+.acento{color:var(--brand)}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border:1px solid transparent;border-radius:var(--radius-btn);font-weight:600;font-size:16px;line-height:1.25;text-decoration:none;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.boton--principal{background:var(--brand);color:#fff}
+.boton--principal:hover{background:var(--brand-dark)}
+.boton--secundario{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+.boton--secundario:hover{border-color:var(--ink)}
+.boton--icono{width:44px;min-height:44px;padding:0}
+.boton svg{width:20px;height:20px}
+
+/* ===================== 2. Diapositivas ===================== */
+/* Barra superior: logo de Nuvvora, para quién es y número de diapositiva. Se invierte sobre fondos oscuros. */
+.barra{position:fixed;z-index:5;inset:0 0 auto;height:var(--top);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--pad);pointer-events:none;transition:color .3s}
+.barra>*{pointer-events:auto}
+.barra .logo{height:16px;width:auto;transition:filter .3s}
+@media(min-width:768px){.barra .logo{height:19px}}
+.barra .para{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink-soft);white-space:nowrap;transition:color .3s}
+.barra .para b{font-weight:500;color:var(--ink);transition:color .3s}
+.barra .numero{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink);transition:color .3s}
+@media(max-width:600px){.barra .para .quien{display:none}}
+body[data-fondo=oscuro] .barra .logo,body[data-fondo=marca] .barra .logo{filter:brightness(0) invert(1)}
+body[data-fondo=oscuro] .barra .para,body[data-fondo=marca] .barra .para{color:rgb(255 255 255 / .7)}
+body[data-fondo=oscuro] .barra .para b,body[data-fondo=oscuro] .barra .numero,body[data-fondo=marca] .barra .para b,body[data-fondo=marca] .barra .numero{color:#fff}
+
+/* Pie: barra de progreso y flechas. */
+.pie{position:fixed;z-index:5;inset:auto 0 0;height:var(--bottom);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--pad);pointer-events:none}
+.pie>*{pointer-events:auto}
+.pie .ayuda{font-size:13px;color:var(--ink-soft);transition:opacity .4s,color .3s}
+.pie .ayuda.oculta{opacity:0}
+.pie .flechas{display:flex;gap:8px;margin-left:auto}
+.pie .boton{border-radius:0}
+.pie .boton:disabled{opacity:.35;cursor:default}
+.progreso{position:fixed;z-index:6;inset:auto 0 0;height:3px;background:var(--line)}
+.progreso i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s ease}
+body[data-fondo=marca] .progreso i{background:#fff}
+body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb(255 255 255 / .7)}
+
+/* El mazo es un desplazamiento horizontal nativo: cada diapositiva encaja y en el celular se pasa deslizando. */
+.mazo{display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.mazo::-webkit-scrollbar{display:none}
+.diapo{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;padding:var(--top) var(--pad) var(--bottom);display:flex;scrollbar-width:thin}
+.diapo>.dentro{width:100%;max-width:1320px;margin:auto}
+.diapo[data-fondo=alterno]{background:var(--bg-alt)}
+.diapo[data-fondo=oscuro]{background:var(--ink);color:#fff}
+.diapo[data-fondo=marca]{background:var(--brand);color:#fff}
+.diapo[data-fondo=oscuro] h1,.diapo[data-fondo=oscuro] h2,.diapo[data-fondo=oscuro] h3,.diapo[data-fondo=marca] h1,.diapo[data-fondo=marca] h2,.diapo[data-fondo=marca] h3{color:#fff}
+.diapo[data-fondo=oscuro] .etiqueta{color:#7fb3ff}
+.diapo[data-fondo=marca] .etiqueta{color:rgb(255 255 255 / .8)}
+.diapo[data-fondo=oscuro] .acento{color:#7fb3ff}
+.diapo[data-fondo=marca] .acento{color:#fff;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.diapo[data-fondo=oscuro] .secundario,.diapo[data-fondo=marca] .secundario{color:rgb(255 255 255 / .75)}
+.secundario{color:var(--ink-soft)}
+/* Cuadrícula fina de fondo (líneas, no degradado) para portada y frases. */
+.diapo.cuadricula{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;background-position:center}
+.diapo.cuadricula[data-fondo=oscuro]{background-image:linear-gradient(rgb(255 255 255 / .06) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255 / .06) 1px,transparent 1px)}
+
+/* Títulos: escala de presentación, más grande que la del sitio. */
+.t-gigante{font-size:clamp(36px,6.2vw,84px);line-height:1.04;letter-spacing:-.035em}
+.t-grande{font-size:clamp(30px,4.2vw,56px);line-height:1.08;letter-spacing:-.03em}
+.t-medio{font-size:clamp(26px,3vw,42px);line-height:1.12;letter-spacing:-.025em}
+.bajada{font-size:clamp(16px,1.35vw,20px);line-height:1.55;max-width:600px}
+.diapo .etiqueta{margin-bottom:16px}
+
+/* Entrada: cada pieza aparece en orden cuando su diapositiva está a la vista. */
+[data-a]{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 90ms)}
+[data-a=disp]{transform:translateY(28px) scale(.98)}
+.diapo.vista [data-a]{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){[data-a]{transition:none;opacity:1;transform:none}.progreso i{transition:none}}
+
+/* Portada */
+.l-portada{display:grid;gap:40px;align-items:center}
+.l-portada .meta{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+.l-portada .meta div{display:flex;flex-direction:column}
+.l-portada .meta span{color:var(--ink-soft);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.l-portada .cliente-logo{display:inline-flex;align-items:center;justify-content:center;height:72px;padding:12px 18px;border:1px solid var(--line);background:#fff;margin-bottom:28px}
+.l-portada .cliente-logo img{max-height:46px;width:auto}
+@media(min-width:960px){.l-portada.con-maqueta{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}}
+
+/* Maqueta con texto al costado */
+.l-maqueta{display:grid;gap:28px;align-items:center}
+.l-maqueta .texto{max-width:520px}
+.l-maqueta .bajada{margin-top:18px}
+.puntitos{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
+.puntitos li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;font-size:16px;line-height:1.5}
+.puntitos li svg{width:20px;height:20px;margin-top:2px;color:var(--brand)}
+.diapo[data-fondo=oscuro] .puntitos li svg,.diapo[data-fondo=marca] .puntitos li svg{color:#fff}
+.puntitos b{font-weight:600}
+@media(min-width:960px){
+  .l-maqueta{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;height:calc(100dvh - var(--top) - var(--bottom))}
+  .l-maqueta.izquierda{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
+  .l-maqueta.izquierda .texto{order:2}
+  .l-maqueta.centro{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:28px}
+  .l-maqueta.centro .texto{max-width:860px;margin:0 auto;text-align:center}
+  .l-maqueta.centro .puntitos{grid-auto-flow:column;justify-content:center;gap:28px;text-align:left}
+  .l-maqueta .disp-caja{height:100%}
+}
+
+/* Puntos: grilla de lo que incluye */
+.l-puntos .items{display:grid;gap:28px 32px;margin-top:44px;list-style:none;padding:0}
+@media(min-width:700px){.l-puntos .items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.l-puntos .items.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.l-puntos .items.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.l-puntos .items li{border-top:1px solid var(--ink);padding-top:18px}
+.diapo[data-fondo=oscuro] .l-puntos .items li,.diapo[data-fondo=marca] .l-puntos .items li{border-color:rgb(255 255 255 / .5)}
+.l-puntos .items .n{font-size:13px;font-weight:500;color:var(--brand);font-variant-numeric:tabular-nums}
+.diapo[data-fondo=oscuro] .l-puntos .items .n,.diapo[data-fondo=marca] .l-puntos .items .n{color:rgb(255 255 255 / .7)}
+.l-puntos .items h3{font-size:clamp(19px,1.6vw,23px);line-height:1.25;letter-spacing:-.02em;margin:10px 0 8px}
+.l-puntos .items p{font-size:16px;line-height:1.55}
+
+/* Frase: una sola idea fuerte */
+.l-frase{max-width:1040px;margin:0 auto;text-align:center}
+.l-frase .bajada{margin:24px auto 0}
+
+/* Cierre */
+.l-cierre{max-width:980px}
+.l-cierre .acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.l-cierre .boton{border-radius:0}
+.diapo[data-fondo=marca] .l-cierre .boton--principal,.diapo[data-fondo=oscuro] .l-cierre .boton--principal{background:#fff;color:var(--ink)}
+.diapo[data-fondo=marca] .l-cierre .boton--principal:hover,.diapo[data-fondo=oscuro] .l-cierre .boton--principal:hover{background:var(--brand-light)}
+.diapo[data-fondo=marca] .l-cierre .boton--secundario,.diapo[data-fondo=oscuro] .l-cierre .boton--secundario{background:transparent;color:#fff;border-color:rgb(255 255 255 / .6)}
+.l-cierre .pasos{list-style:none;padding:0;margin:44px 0 0;display:grid;gap:0;counter-reset:p}
+@media(min-width:800px){.l-cierre .pasos{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}}
+.l-cierre .pasos li{counter-increment:p;padding:16px 20px 16px 0;border-top:1px solid currentColor;font-size:16px;line-height:1.45}
+.l-cierre .pasos li::before{content:"Paso " counter(p);display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.l-cierre .firma{margin-top:36px;font-size:14px}
+.l-cierre .firma a{color:inherit}
+
+/* Diapositiva con un error de datos: se ve, para corregirla antes de enviar. */
+.aviso-error{border:1px dashed var(--err);color:var(--err);padding:24px;font-size:15px}
+
+/* ===================== 3. Maquetas ===================== */
+/* La maqueta se dibuja a tamaño real (1280 px de ancho la compu, 390 px el celular) y se escala para entrar. */
+.disp-caja{display:flex;align-items:center;justify-content:center;width:100%}
+.disp-escala{position:relative;flex:none}
+.disp{position:absolute;top:0;left:0;transform-origin:0 0}
+.navegador{position:absolute;width:1280px;height:840px;background:#fff;border:1px solid rgb(20 26 33 / .14);border-radius:12px;overflow:hidden;box-shadow:0 40px 80px -30px rgb(20 26 33 / .35),0 2px 6px rgb(20 26 33 / .06)}
+.navegador .cromo{height:40px;display:flex;align-items:center;gap:16px;padding:0 16px;background:#f1f3f5;border-bottom:1px solid rgb(20 26 33 / .08)}
+.navegador .puntos3{display:flex;gap:7px}
+.navegador .puntos3 i{width:11px;height:11px;border-radius:50%;background:#d5d9de}
+.navegador .url{flex:1;max-width:560px;margin:0 auto;height:26px;border-radius:7px;background:#fff;border:1px solid rgb(20 26 33 / .08);display:flex;align-items:center;justify-content:center;gap:6px;font:400 13px/1 var(--font);color:#5b6670}
+.navegador .url svg{width:12px;height:12px}
+.navegador .m-vista{height:800px}
+.celular{position:absolute;width:414px;height:868px;padding:12px;background:#141a21;border-radius:58px;box-shadow:0 40px 80px -30px rgb(20 26 33 / .45),inset 0 0 0 2px #2d353e}
+.celular .m-vista{height:844px;border-radius:46px}
+.celular .isla{position:absolute;z-index:3;top:24px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#141a21}
+.celular .m-vista .pantalla{padding-top:44px}
+.m-vista{position:relative;width:100%;overflow-y:auto;overflow-x:hidden;background:var(--c-fondo);scrollbar-width:none;container-type:inline-size;container-name:vista}
+.m-vista::-webkit-scrollbar{display:none}
+.m-captura{display:block;width:100%;height:auto}
+.celular .m-vista .pantalla:has(.m-captura){padding-top:0}
+
+/* Pantallas: usan los colores y la letra del cliente (variables --c-*). */
+.pantalla{min-height:100%;background:var(--c-fondo);color:var(--c-texto);font:400 15px/1.5 var(--c-font);letter-spacing:-.005em}
+.pantalla *{box-sizing:border-box}
+.pantalla h1,.pantalla h2,.pantalla h3,.pantalla h4{color:inherit;font-family:var(--c-titulos);margin:0}
+.pantalla p{margin:0}
+.pantalla svg{width:20px;height:20px;flex:none}
+.m-sec{color:var(--c-suave-texto)}
+.m-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:var(--c-radio);background:var(--c-pri);color:var(--c-sobre-pri);font-weight:600;font-size:15px;white-space:nowrap}
+.m-btn.sec{background:transparent;color:var(--c-texto);box-shadow:inset 0 0 0 1px var(--c-linea-fuerte)}
+.m-btn.chico{height:38px;padding:0 16px;font-size:14px}
+.m-etq{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c-pri)}
+.m-precio{font-weight:600;font-variant-numeric:tabular-nums}
+.m-tachado{text-decoration:line-through;color:var(--c-suave-texto);font-size:.88em;font-weight:400}
+.m-chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;font-size:13px;background:var(--c-tinte);color:var(--c-texto);white-space:nowrap}
+.m-chip.on{background:var(--c-texto);color:var(--c-fondo)}
+.m-img{position:relative;overflow:hidden;background:var(--c-tinte);border-radius:var(--c-radio)}
+.m-img img{width:100%;height:100%;object-fit:cover}
+/* Sin foto: una composición abstracta con el color del cliente (cambia según el nombre, así no se repite). */
+.m-ph svg{position:absolute;inset:0;width:100%!important;height:100%!important}
+.m-ph .f1{fill:var(--c-pri);opacity:.16}
+.m-ph .f2{fill:var(--c-pri);opacity:.32}
+.m-ph .f3{fill:var(--c-fondo);opacity:.7}
+.m-badge{position:absolute;top:10px;left:10px;padding:3px 8px;border-radius:4px;background:var(--c-pri);color:var(--c-sobre-pri);font-size:11px;font-weight:700;letter-spacing:.04em}
+
+/* Cabecera de tienda y web */
+.m-aviso{background:var(--c-texto);color:var(--c-fondo);text-align:center;font-size:13px;padding:8px 16px}
+.m-cab{display:flex;align-items:center;gap:32px;height:72px;padding:0 48px;border-bottom:1px solid var(--c-linea);background:var(--c-fondo);position:sticky;top:0;z-index:2}
+.m-cab .marca{display:flex;align-items:center;font-family:var(--c-titulos);font-weight:700;font-size:21px;letter-spacing:-.02em;white-space:nowrap}
+.m-cab .marca img{height:34px;width:auto}
+.m-cab nav{display:flex;gap:26px;font-size:14px;font-weight:500}
+.m-cab .iconos{display:flex;gap:18px;align-items:center;margin-left:auto}
+.m-cab .carro{position:relative}
+.m-cab .carro b{position:absolute;top:-7px;right:-9px;min-width:17px;height:17px;border-radius:9px;background:var(--c-pri);color:var(--c-sobre-pri);font-size:10px;display:flex;align-items:center;justify-content:center}
+.m-cab .hamb{display:none}
+.m-cuerpo{padding:0 48px}
+.m-seccion{padding:44px 48px}
+.m-seccion h2{font-size:26px;letter-spacing:-.02em;margin-bottom:22px;display:flex;justify-content:space-between;align-items:baseline}
+.m-seccion h2 small{font:500 14px/1 var(--c-font);color:var(--c-pri)}
+
+/* Tienda: inicio */
+.m-banner{display:grid;grid-template-columns:1.05fr 1fr;min-height:400px;background:var(--c-tinte)}
+.m-banner .txt{padding:56px 48px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.m-banner h1{font-size:46px;line-height:1.05;letter-spacing:-.03em}
+.m-banner p{font-size:17px;max-width:440px}
+.m-banner .m-img{border-radius:0;height:100%;min-height:400px}
+.m-banner.con-foto{position:relative;display:block;min-height:440px;color:#fff}
+.m-banner.con-foto .m-img{position:absolute;inset:0}
+.m-banner.con-foto::after{content:"";position:absolute;inset:0;background:rgb(0 0 0 / .38)}
+.m-banner.con-foto .txt{position:relative;z-index:1;min-height:440px;max-width:640px}
+.m-banner.con-foto .m-etq{color:#fff}
+.m-cats{display:flex;gap:10px;flex-wrap:wrap}
+.m-cats .m-chip{height:38px;padding:0 18px;font-size:14px;font-weight:500;background:transparent;box-shadow:inset 0 0 0 1px var(--c-linea-fuerte)}
+.m-grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.m-prod .m-img{aspect-ratio:1/1.1;margin-bottom:12px}
+.m-prod .nom{font-size:15px;font-weight:500;line-height:1.35}
+.m-prod .det{font-size:13px;color:var(--c-suave-texto);margin-top:2px}
+.m-prod .pre{margin-top:8px;display:flex;gap:8px;align-items:baseline;font-size:17px}
+.m-prod .cuo{font-size:12px;color:var(--c-ok);margin-top:2px}
+.m-beneficios{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:28px 48px;border-top:1px solid var(--c-linea);border-bottom:1px solid var(--c-linea)}
+.m-beneficios div{display:flex;gap:12px;align-items:center;font-size:14px}
+.m-beneficios svg{color:var(--c-pri)}
+.m-pie{padding:36px 48px;background:var(--c-texto);color:var(--c-fondo);display:flex;justify-content:space-between;gap:24px;font-size:13px;opacity:.96}
+.m-pie b{font-family:var(--c-titulos);font-size:18px}
+
+/* Tienda: producto */
+.m-migas{padding:18px 48px;font-size:13px;color:var(--c-suave-texto)}
+.m-ficha{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;padding:0 48px 44px}
+.m-galeria{display:grid;grid-template-columns:76px 1fr;gap:12px}
+.m-galeria .minis{display:grid;gap:10px;align-content:start}
+.m-galeria .minis .m-img{aspect-ratio:1}
+.m-galeria .minis .m-img:first-child{box-shadow:0 0 0 2px var(--c-texto)}
+.m-galeria .grande{aspect-ratio:1/1.05}
+.m-info{display:flex;flex-direction:column;gap:18px;padding-top:8px}
+.m-info h1{font-size:34px;line-height:1.1;letter-spacing:-.025em}
+.m-info .precio{font-size:32px;display:flex;gap:12px;align-items:baseline}
+.m-info .cuotas{font-size:14px;color:var(--c-ok);margin-top:-10px}
+.m-info .desc{font-size:15px;color:var(--c-suave-texto);line-height:1.6}
+.m-info .var b{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.m-info .var .ops{display:flex;gap:8px;flex-wrap:wrap}
+.m-info .var .m-chip{height:38px;border-radius:var(--c-radio);background:transparent;box-shadow:inset 0 0 0 1px var(--c-linea-fuerte)}
+.m-info .var .m-chip.on{box-shadow:inset 0 0 0 2px var(--c-texto);background:transparent;color:var(--c-texto);font-weight:600}
+.m-info .comprar{display:flex;gap:12px}
+.m-info .cant{display:flex;align-items:center;gap:18px;height:46px;padding:0 16px;border-radius:var(--c-radio);box-shadow:inset 0 0 0 1px var(--c-linea-fuerte);font-weight:600}
+.m-info .comprar .m-btn{flex:1}
+.m-info .envio{display:flex;gap:10px;align-items:center;font-size:14px;padding:14px 16px;background:var(--c-tinte);border-radius:var(--c-radio)}
+.m-info .envio svg{color:var(--c-pri)}
+
+/* Tienda: carrito */
+.m-carrito{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;padding:36px 48px}
+.m-carrito h1{font-size:30px;letter-spacing:-.02em;margin-bottom:20px}
+.m-item{display:grid;grid-template-columns:84px 1fr auto;gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--c-linea)}
+.m-item .m-img{aspect-ratio:1}
+.m-item .nom{font-weight:500}
+.m-item .det{font-size:13px;color:var(--c-suave-texto)}
+.m-item .cant{font-size:13px;margin-top:6px;color:var(--c-suave-texto)}
+.m-resumen{background:var(--c-tinte);border-radius:var(--c-radio);padding:26px;display:flex;flex-direction:column;gap:12px;align-self:start}
+.m-resumen h3{font-size:19px;margin-bottom:4px}
+.m-resumen .fila{display:flex;justify-content:space-between;font-size:15px}
+.m-resumen .total{display:flex;justify-content:space-between;font-size:22px;font-weight:700;padding-top:14px;border-top:1px solid var(--c-linea-fuerte)}
+.m-resumen .pagos{display:flex;gap:6px;flex-wrap:wrap}
+.m-resumen .pagos .m-chip{background:var(--c-fondo)}
+.m-resumen .m-btn{width:100%;margin-top:6px}
+
+/* Web institucional */
+.m-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding:64px 48px}
+.m-hero h1{font-size:52px;line-height:1.04;letter-spacing:-.035em;margin:14px 0 18px}
+.m-hero p{font-size:18px;color:var(--c-suave-texto);max-width:500px}
+.m-hero .bts{display:flex;gap:12px;margin-top:28px}
+.m-hero .m-img{aspect-ratio:1/1.02}
+.m-servicios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.m-servicio{padding:26px;border-radius:var(--c-radio);background:var(--c-fondo);box-shadow:inset 0 0 0 1px var(--c-linea)}
+.m-servicio h3{font-size:19px;margin-bottom:8px;letter-spacing:-.01em}
+.m-servicio p{font-size:14px;color:var(--c-suave-texto)}
+.m-servicio .m-precio{display:block;margin-top:14px;color:var(--c-pri)}
+.m-testimonio{padding:56px 48px;background:var(--c-tinte);text-align:center}
+.m-testimonio blockquote{margin:0 auto;max-width:760px;font-family:var(--c-titulos);font-size:26px;line-height:1.35;letter-spacing:-.015em}
+.m-testimonio cite{display:block;margin-top:16px;font-style:normal;font-size:14px;color:var(--c-suave-texto)}
+.m-contacto{margin:44px 48px;padding:44px;border-radius:var(--c-radio);background:var(--c-pri);color:var(--c-sobre-pri);display:flex;justify-content:space-between;align-items:center;gap:24px}
+.m-contacto h2{font-size:30px;letter-spacing:-.02em}
+.m-contacto p{opacity:.85;margin-top:6px}
+.m-contacto .m-btn{background:var(--c-sobre-pri);color:var(--c-pri)}
+
+/* Sistema: panel y tabla */
+.m-app{display:grid;grid-template-columns:232px 1fr;min-height:100%;background:var(--c-fondo-app)}
+.m-lado{background:var(--c-fondo-app);padding:22px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--c-linea)}
+.m-lado .marca{display:flex;align-items:center;gap:10px;font-family:var(--c-titulos);font-weight:700;font-size:17px;padding:0 10px 18px}
+.m-lado .marca img{height:28px;width:auto;max-width:150px;object-fit:contain}
+.m-lado .grupo{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-suave-texto);padding:14px 10px 6px}
+.m-lado a{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:8px;font-size:14px;color:var(--c-suave-texto);text-decoration:none}
+.m-lado a svg{width:18px;height:18px}
+.m-lado a.on{background:var(--c-fondo);color:var(--c-texto);font-weight:600;box-shadow:inset 0 0 0 1px var(--c-linea)}
+.m-lado a.on svg{color:var(--c-pri)}
+.m-lado .usuario{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;font-size:13px}
+.m-ini{width:32px;height:32px;border-radius:50%;background:var(--c-tinte);color:var(--c-pri);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.m-main{padding:28px 32px;display:flex;flex-direction:column;gap:20px;background:var(--c-fondo);border-radius:14px 0 0 0;margin-top:10px;box-shadow:-1px -1px 0 var(--c-linea)}
+.m-enc{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.m-enc h1{font-size:30px;font-weight:500;letter-spacing:-.025em;line-height:1.1}
+.m-enc p{font-size:14px;color:var(--c-suave-texto);margin-top:4px}
+.m-enc .der{display:flex;gap:10px;align-items:center}
+.m-pildora{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--c-linea-fuerte);font-size:13px;white-space:nowrap}
+.m-pildora svg{width:16px;height:16px}
+.m-btn.oscuro{background:var(--c-texto);color:var(--c-fondo);border-radius:999px;height:38px;font-size:14px}
+.m-bento{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.m-caja{border-radius:12px;box-shadow:inset 0 0 0 1px var(--c-linea);padding:22px;background:var(--c-fondo)}
+.m-caja h3{font:500 12px/1.4 var(--c-font);letter-spacing:.08em;text-transform:uppercase;color:var(--c-suave-texto);display:flex;justify-content:space-between}
+.m-heroe .valor{font-size:58px;font-weight:500;letter-spacing:-.035em;line-height:1.05;margin-top:14px;font-variant-numeric:tabular-nums}
+.m-heroe .det{font-size:14px;margin-top:8px;color:var(--c-ok)}
+.m-heroe .det.baja{color:var(--c-err)}
+.m-chicas{display:flex;gap:0;margin-top:22px;border-top:1px solid var(--c-linea)}
+.m-chicas div{flex:1;padding:14px 16px 0 0}
+.m-chicas div+div{padding-left:16px;border-left:1px solid var(--c-linea)}
+.m-chicas span{display:block;font-size:12px;color:var(--c-suave-texto)}
+.m-chicas b{font-size:22px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.m-barras{display:flex;align-items:flex-end;gap:10px;height:180px;margin-top:20px;padding-bottom:22px;position:relative}
+.m-barras .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.m-barras .b i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--c-linea-fuerte)}
+.m-barras .b.on i{background:var(--c-pri)}
+.m-barras .b em{position:absolute;bottom:-22px;font-style:normal;font-size:12px;color:var(--c-suave-texto)}
+.m-barras .b.on em{color:var(--c-texto);font-weight:600}
+.m-barras .b small{font-size:11px;font-weight:600;margin-bottom:4px;color:var(--c-pri)}
+.m-lista{display:flex;flex-direction:column}
+.m-lista .fila{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--c-linea);font-size:14px}
+.m-lista .fila:first-of-type{margin-top:10px}
+.m-lista .fila span{display:block;font-size:12px;color:var(--c-suave-texto)}
+.m-estado{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef0f2;color:#4a5560}
+.m-estado::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.m-estado.ok{background:#e6f6ee;color:#0d7a4a}
+.m-estado.esp{background:#fff4d6;color:#9a5b00}
+.m-estado.mal{background:#fdecea;color:#b71d18}
+.m-estado.info{background:var(--c-tinte);color:var(--c-pri)}
+.m-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.m-filtros .buscar{margin-left:auto;display:flex;align-items:center;gap:8px;height:38px;width:260px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--c-linea-fuerte);font-size:13px;color:var(--c-suave-texto)}
+.m-filtros .buscar svg{width:16px;height:16px}
+.m-tabla{width:100%;border-collapse:collapse;font-size:14px}
+.m-tabla th{text-align:left;font:500 12px/1.4 var(--c-font);letter-spacing:.06em;text-transform:uppercase;color:var(--c-suave-texto);padding:10px 12px;border-bottom:1px solid var(--c-linea-fuerte)}
+.m-tabla td{padding:14px 12px;border-bottom:1px solid var(--c-linea);font-variant-numeric:tabular-nums}
+.m-tabla td:first-child,.m-tabla th:first-child{padding-left:0}
+.m-tabla tr.on td{background:var(--c-tinte)}
+.m-tabla .num{text-align:right}
+.m-tabbar{display:none}
+
+/* Chat (WhatsApp con respuesta automática) */
+.m-chat{display:flex;flex-direction:column;min-height:100%;background:var(--c-chat-fondo)}
+.m-chat .cab{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--c-fondo);border-bottom:1px solid var(--c-linea);position:sticky;top:0;z-index:2}
+.m-chat .cab b{display:block;font-size:15px}
+.m-chat .cab span{font-size:12px;color:var(--c-ok)}
+.m-chat .cab .m-ini{width:40px;height:40px;font-size:14px}
+.m-chat .cab .m-ini img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.m-chat .msjs{flex:1;display:flex;flex-direction:column;gap:10px;padding:18px 14px}
+.m-chat .dia{align-self:center;font-size:11px;padding:4px 10px;border-radius:6px;background:var(--c-fondo);color:var(--c-suave-texto)}
+.m-burbuja{max-width:78%;padding:9px 12px 6px;border-radius:12px;font-size:14.5px;line-height:1.42;background:var(--c-fondo);box-shadow:0 1px 1px rgb(0 0 0 / .06);align-self:flex-start;white-space:pre-line}
+.m-burbuja.yo{align-self:flex-end;background:var(--c-burbuja)}
+.m-burbuja .auto{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--c-pri);margin-bottom:3px}
+.m-burbuja .auto svg{width:12px;height:12px}
+.m-burbuja .hora{display:block;text-align:right;font-size:10.5px;color:var(--c-suave-texto);margin-top:2px}
+.m-chat .escribir{display:flex;gap:10px;align-items:center;padding:10px 12px 18px;background:var(--c-chat-fondo)}
+.m-chat .escribir div{flex:1;height:44px;border-radius:22px;background:var(--c-fondo);display:flex;align-items:center;padding:0 16px;font-size:14px;color:var(--c-suave-texto)}
+.m-chat .escribir i{width:44px;height:44px;border-radius:50%;background:var(--c-pri);color:var(--c-sobre-pri);display:flex;align-items:center;justify-content:center}
+
+/* Versión celular de cada pantalla: la decide el ancho de la maqueta, no el de la ventana. */
+@container vista (max-width:600px){
+  .m-cab{height:60px;padding:0 18px;gap:14px}
+  .m-cab nav{display:none}
+  .m-cab .hamb{display:block}
+  .m-cab .marca{font-size:18px;flex:1;justify-content:center}
+  .m-cab .marca img{height:28px}
+  .m-cab .iconos{margin-left:0;gap:14px}
+  .m-cab .iconos .ocultable{display:none}
+  .m-cuerpo,.m-migas{padding-left:18px;padding-right:18px}
+  .m-seccion{padding:30px 18px}
+  .m-seccion h2{font-size:21px;margin-bottom:16px}
+  .m-banner,.m-hero,.m-ficha,.m-carrito{grid-template-columns:1fr}
+  .m-banner{min-height:0}
+  .m-banner .txt{padding:30px 18px;gap:12px}
+  .m-banner h1{font-size:32px}
+  .m-banner p{font-size:15px}
+  .m-banner .m-img{min-height:220px;order:-1}
+  .m-banner.con-foto,.m-banner.con-foto .txt{min-height:420px}
+  .m-banner.con-foto .txt{justify-content:flex-end}
+  .m-cats{flex-wrap:nowrap;overflow:hidden}
+  .m-grilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .m-prod .nom{font-size:14px}
+  .m-beneficios{grid-template-columns:1fr;gap:12px;padding:20px 18px}
+  .m-pie{padding:28px 18px;flex-direction:column}
+  .m-ficha{gap:22px;padding:0 18px 30px}
+  .m-galeria{grid-template-columns:1fr}
+  .m-galeria .minis{grid-template-columns:repeat(4,1fr);order:2}
+  .m-info h1{font-size:26px}
+  .m-info .precio{font-size:28px}
+  .m-carrito{padding:24px 18px;gap:24px}
+  .m-item{grid-template-columns:64px 1fr auto;gap:12px}
+  .m-hero{padding:32px 18px;gap:24px}
+  .m-hero h1{font-size:36px}
+  .m-hero p{font-size:16px}
+  .m-hero .bts{flex-direction:column}
+  .m-servicios{grid-template-columns:1fr}
+  .m-testimonio{padding:36px 18px}
+  .m-testimonio blockquote{font-size:20px}
+  .m-contacto{margin:30px 18px;padding:28px;flex-direction:column;align-items:flex-start}
+  .m-contacto h2{font-size:24px}
+  .m-app{grid-template-columns:1fr;padding-bottom:78px}
+  .m-lado{display:none}
+  .m-main{padding:18px;margin:0;border-radius:0;box-shadow:none;gap:16px}
+  .m-enc{flex-direction:column;align-items:flex-start}
+  .m-enc h1{font-size:26px}
+  .m-enc .der .m-pildora{display:none}
+  .m-enc .der{width:100%}
+  .m-enc .der .m-btn{width:100%}
+  .m-bento{grid-template-columns:1fr}
+  .m-heroe .valor{font-size:44px}
+  .m-barras{height:140px;gap:6px}
+  .m-filtros{flex-wrap:nowrap;overflow:hidden}
+  .m-filtros .buscar{display:none}
+  .m-tabla thead{display:none}
+  .m-tabla,.m-tabla tbody{display:block}
+  .m-tabla tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--c-linea)}
+  .m-tabla td{padding:0;border:0;font-size:13px;color:var(--c-suave-texto)}
+  .m-tabla td.c0{font-weight:600;color:var(--c-texto);font-size:14px}
+  .m-tabla td.est{grid-column:2;grid-row:1 / span 2;align-self:center}
+  .m-tabla td.num{text-align:left;color:var(--c-texto);font-weight:600}
+  .m-tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:absolute;left:0;right:0;bottom:0;height:78px;padding:8px 8px 22px;background:var(--c-fondo);border-top:1px solid var(--c-linea);z-index:3}
+  .m-tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--c-suave-texto);text-decoration:none}
+  .m-tabbar a.on{color:var(--c-pri);font-weight:600}
+}
+.celular .m-tabbar{position:sticky;margin-top:auto}
+.celular .m-app{position:relative;display:flex;flex-direction:column;min-height:100%}
+.celular .m-app .m-main{flex:1}
+
+/* Impresión (guardar como PDF desde el navegador, si alguna vez hace falta) */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{height:auto;overflow:visible}
+  .barra,.pie,.progreso{display:none}
+  .mazo{display:block;height:auto;overflow:visible}
+  .diapo{height:900px;page-break-after:always;break-after:page;overflow:hidden}
+  [data-a]{opacity:1!important;transform:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="barra">
+  <img class="logo" alt="Nuvvora" src="data:image/png;base64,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">
+  <div class="para"><span class="quien" id="para-quien"></span><span class="numero" id="numero" aria-live="polite"></span></div>
+</header>
+<main class="mazo" id="mazo" aria-roledescription="presentación"></main>
+<footer class="pie">
+  <span class="ayuda" id="ayuda"></span>
+  <div class="flechas">
+    <button class="boton boton--secundario boton--icono" id="ant" aria-label="Diapositiva anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="boton boton--principal boton--icono" id="sig" aria-label="Diapositiva siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</footer>
+<div class="progreso" aria-hidden="true"><i id="barra-progreso"></i></div>
+
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+{
+/* ===================== 4. Dibujo y navegación ===================== */
+const D = JSON.parse(document.getElementById('datos').textContent);
+const C = D.cliente || {};
+const P = D.presentacion || {};
+
+/* ---------- utilidades ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Texto con formato mínimo: **palabra** va en el color de acento y los saltos de línea se respetan. */
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<span class="acento">$1</span>').replace(/\n/g, '<br>');
+const lista = a => Array.isArray(a) ? a : [];
+const ICONOS = {
+  buscar:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  carro:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/>',
+  usuario:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  candado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  camion:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  tarjeta:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  escudo:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+  inicio:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  caja:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  personas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  grafico:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  mensaje:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',
+  calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  plata:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  documento:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  rayo:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  enviar:'<path d="m22 2-7 20-4-9-9-4z"/>',
+  punto:'<circle cx="12" cy="12" r="3"/>',
+  flecha:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  whatsapp:'<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.5z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.5-1.8-1.3-2.3-2.3l.8-1-1-2z"/>'
+};
+const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[n] || ICONOS.punto}</svg>`;
+/* Ícono del menú de un sistema según el nombre de la sección. */
+const icoMenu = t => {
+  const s = String(t).toLowerCase();
+  const reglas = [[/inicio|panel|resumen|tablero/,'inicio'],[/pedido|venta|orden|compra/,'carro'],[/producto|stock|inventario|cat[aá]logo|insumo/,'caja'],[/cliente|emplead|personal|equipo|usuario|socio|paciente|alumno/,'personas'],[/report|m[eé]trica|estad|an[aá]lisis/,'grafico'],[/config|ajuste/,'ajustes'],[/chat|mensaje|conversa|whatsapp/,'mensaje'],[/turno|agenda|calendario|reserva/,'calendario'],[/caja|cobr|pago|factur|finanz|cuenta/,'plata'],[/presupuesto|document|archivo/,'documento'],[/env[ií]o|log[ií]stica|reparto/,'camion']];
+  for (const [r, n] of reglas) if (r.test(s)) return n;
+  return 'punto';
+};
+/* Color del estado según la palabra. */
+const claseEstado = t => {
+  const s = String(t).toLowerCase();
+  if (/cancel|venc|rechaz|atras|falt|sin stock|bajo|deud|error|perdid/.test(s)) return 'mal';
+  if (/pend|esper|prepar|proceso|revis|curso|por /.test(s)) return 'esp';
+  if (/list|entreg|pagad|cobrad|confirm|aprob|activ|complet|hecho|enviad|ok|disponible/.test(s)) return 'ok';
+  if (/nuevo|autom/.test(s)) return 'info';
+  return '';
+};
+const iniciales = t => String(t || '').split(/\s+/).filter(w => /[a-záéíóúñ0-9]/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+/* Imagen del cliente si la hay; si no, un bloque del color del cliente con las iniciales. */
+const FORMAS = [
+  '<circle class="f1" cx="72" cy="70" r="42"/><circle class="f2" cx="30" cy="34" r="14"/>',
+  '<rect class="f1" x="0" y="64" width="100" height="36"/><path class="f2" d="M34 100V48a16 16 0 0 1 32 0v52z"/>',
+  '<rect class="f1" x="14" y="22" width="48" height="60" rx="3"/><rect class="f2" x="44" y="40" width="42" height="50" rx="3"/>',
+  '<circle class="f1" cx="50" cy="50" r="38"/><circle class="f3" cx="50" cy="50" r="20"/><circle class="f2" cx="50" cy="50" r="9"/>',
+  '<path class="f1" d="M0 100 40 46l24 30 14-16 22 40z"/><circle class="f2" cx="74" cy="26" r="10"/>'
+];
+const hash = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const img = (src, alt, clase = '', semilla = '') => src
+  ? `<div class="m-img ${clase}"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"></div>`
+  : `<div class="m-img m-ph ${clase}" role="img" aria-label="${esc(alt)}"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FORMAS[hash(alt + clase + semilla) % FORMAS.length]}</svg></div>`;
+const marca = () => C.logo ? `<img src="${esc(C.logo)}" alt="${esc(C.nombre)}">` : esc(C.nombre);
+
+/* ---------- colores del cliente ---------- */
+const col = C.colores || {};
+const raiz = document.documentElement.style;
+const pri = col.primario || '#141a21', fondo = col.fondo || '#ffffff', texto = col.texto || '#141a21';
+const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return 1; const n = parseInt(m[1], 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const vars = {
+  '--c-pri': pri, '--c-fondo': fondo, '--c-texto': texto,
+  '--c-sobre-pri': col.sobre_primario || (lum(pri) > .45 ? '#141a21' : '#ffffff'),
+  '--c-tinte': col.tinte || `color-mix(in srgb, ${pri} 9%, ${fondo})`,
+  '--c-suave-texto': `color-mix(in srgb, ${texto} 62%, ${fondo})`,
+  '--c-linea': `color-mix(in srgb, ${texto} 11%, ${fondo})`,
+  '--c-linea-fuerte': `color-mix(in srgb, ${texto} 22%, ${fondo})`,
+  '--c-fondo-app': `color-mix(in srgb, ${texto} 4%, ${fondo})`,
+  '--c-chat-fondo': `color-mix(in srgb, ${pri} 6%, #efeae2)`,
+  '--c-burbuja': `color-mix(in srgb, ${pri} 16%, #ffffff)`,
+  '--c-ok': '#118d57', '--c-err': '#b71d18',
+  '--c-radio': (C.radio ?? 8) + 'px',
+  '--c-font': `'${C.tipografia || 'Inter'}', system-ui, sans-serif`,
+  '--c-titulos': `'${C.tipografia_titulos || C.tipografia || 'Inter'}', system-ui, sans-serif`
+};
+for (const k in vars) raiz.setProperty(k, vars[k]);
+/* Letras del cliente desde Google Fonts, si las indica. */
+const familias = [...new Set([C.tipografia, C.tipografia_titulos].filter(f => f && f !== 'Inter'))];
+if (familias.length) {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?' + familias.map(f => 'family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':wght@400;500;600;700').join('&') + '&display=swap';
+  document.head.appendChild(l);
+}
+
+/* ---------- pantallas ---------- */
+const menuCab = (m, extra = '') => `
+  <header class="m-cab">
+    <span class="hamb">${ico('menu')}</span>
+    <span class="marca">${marca()}</span>
+    <nav>${lista(m).map(t => `<span>${esc(t)}</span>`).join('')}</nav>
+    <span class="iconos"><span class="ocultable">${ico('buscar')}</span><span class="ocultable">${ico('usuario')}</span>${extra}</span>
+  </header>`;
+const carro = n => `<span class="carro">${ico('carro')}${n ? `<b>${esc(n)}</b>` : ''}</span>`;
+const producto = p => `
+  <div class="m-prod">
+    <div style="position:relative">${img(p.imagen, p.nombre)}${p.etiqueta ? `<span class="m-badge">${esc(p.etiqueta)}</span>` : ''}</div>
+    <p class="nom">${esc(p.nombre)}</p>
+    ${p.detalle ? `<p class="det">${esc(p.detalle)}</p>` : ''}
+    <p class="pre"><span class="m-precio">${esc(p.precio)}</span>${p.precio_anterior ? `<span class="m-tachado">${esc(p.precio_anterior)}</span>` : ''}</p>
+    ${p.cuotas ? `<p class="cuo">${esc(p.cuotas)}</p>` : ''}
+  </div>`;
+const pie = () => `<footer class="m-pie"><b>${esc(C.nombre)}</b><span>${esc(lista(C.redes).join('  ·  ') || C.dominio || '')}</span></footer>`;
+
+const PANTALLAS = {
+  'tienda-inicio': s => `
+    ${s.aviso ? `<div class="m-aviso">${esc(s.aviso)}</div>` : ''}
+    ${menuCab(s.menu, carro(s.carrito ?? 2))}
+    ${(() => { const b = s.banner || {}; return b.imagen
+      ? `<section class="m-banner con-foto">${img(b.imagen, b.titulo)}<div class="txt">${b.etiqueta ? `<span class="m-etq">${esc(b.etiqueta)}</span>` : ''}<h1>${esc(b.titulo)}</h1>${b.texto ? `<p>${esc(b.texto)}</p>` : ''}${b.boton ? `<span><span class="m-btn">${esc(b.boton)}</span></span>` : ''}</div></section>`
+      : `<section class="m-banner"><div class="txt">${b.etiqueta ? `<span class="m-etq">${esc(b.etiqueta)}</span>` : ''}<h1>${esc(b.titulo)}</h1>${b.texto ? `<p class="m-sec">${esc(b.texto)}</p>` : ''}${b.boton ? `<span><span class="m-btn">${esc(b.boton)}</span></span>` : ''}</div>${img(null, C.nombre)}</section>`; })()}
+    ${lista(s.categorias).length ? `<section class="m-seccion" style="padding-bottom:0"><div class="m-cats">${lista(s.categorias).map(c => `<span class="m-chip">${esc(c)}</span>`).join('')}</div></section>` : ''}
+    <section class="m-seccion"><h2>${esc(s.productos_titulo || 'Destacados')}<small>Ver todo</small></h2><div class="m-grilla">${lista(s.productos).map(producto).join('')}</div></section>
+    ${lista(s.beneficios).length ? `<div class="m-beneficios">${lista(s.beneficios).map((b, i) => `<div>${ico(['camion','tarjeta','escudo'][i % 3])}<span>${esc(b)}</span></div>`).join('')}</div>` : ''}
+    ${pie()}`,
+
+  'tienda-producto': s => { const p = s.producto || {}; const fotos = lista(p.imagenes).length ? lista(p.imagenes) : [p.imagen, p.imagen, p.imagen, p.imagen]; return `
+    ${menuCab(s.menu, carro(s.carrito ?? 2))}
+    <div class="m-migas">${lista(s.migas).map(esc).join('  /  ')}${lista(s.migas).length ? '  /  ' : ''}<b style="color:var(--c-texto);font-weight:500">${esc(p.nombre)}</b></div>
+    <section class="m-ficha">
+      <div class="m-galeria"><div class="minis">${fotos.slice(0, 4).map((f, i) => img(f, p.nombre, '', i)).join('')}</div>${img(fotos[0], p.nombre, 'grande')}</div>
+      <div class="m-info">
+        ${p.marca ? `<span class="m-etq">${esc(p.marca)}</span>` : ''}
+        <h1>${esc(p.nombre)}</h1>
+        <p class="precio"><span class="m-precio">${esc(p.precio)}</span>${p.precio_anterior ? `<span class="m-tachado">${esc(p.precio_anterior)}</span>` : ''}</p>
+        ${p.cuotas ? `<p class="cuotas">${esc(p.cuotas)}</p>` : ''}
+        ${p.descripcion ? `<p class="desc">${esc(p.descripcion)}</p>` : ''}
+        ${lista(p.variantes).map(v => `<div class="var"><b>${esc(v.nombre)}</b><div class="ops">${lista(v.opciones).map((o, i) => `<span class="m-chip${i === 0 ? ' on' : ''}">${esc(o)}</span>`).join('')}</div></div>`).join('')}
+        <div class="comprar"><span class="cant">−<span>1</span>+</span><span class="m-btn">${esc(p.boton || 'Agregar al carrito')}</span></div>
+        ${p.envio ? `<div class="envio">${ico('camion')}<span>${esc(p.envio)}</span></div>` : ''}
+      </div>
+    </section>
+    ${lista(s.relacionados).length ? `<section class="m-seccion" style="border-top:1px solid var(--c-linea)"><h2>${esc(s.relacionados_titulo || 'También te puede gustar')}</h2><div class="m-grilla">${lista(s.relacionados).slice(0, 4).map(producto).join('')}</div></section>` : ''}
+    ${pie()}`; },
+
+  'tienda-carrito': s => `
+    ${menuCab(s.menu, carro(lista(s.items).length))}
+    <section class="m-carrito">
+      <div><h1>${esc(s.titulo || 'Tu carrito')}</h1>${lista(s.items).map(it => `
+        <div class="m-item">${img(it.imagen, it.nombre)}<div><p class="nom">${esc(it.nombre)}</p>${it.detalle ? `<p class="det">${esc(it.detalle)}</p>` : ''}<p class="cant">Cantidad: ${esc(it.cantidad ?? 1)}</p></div><span class="m-precio">${esc(it.precio)}</span></div>`).join('')}
+      </div>
+      <aside class="m-resumen">
+        <h3>Resumen</h3>
+        ${lista(s.resumen).map(([a, b]) => `<div class="fila"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}
+        <div class="total"><span>Total</span><span>${esc(s.total)}</span></div>
+        ${lista(s.pagos).length ? `<div class="pagos">${lista(s.pagos).map(p => `<span class="m-chip">${esc(p)}</span>`).join('')}</div>` : ''}
+        <span class="m-btn">${esc(s.boton || 'Finalizar compra')}</span>
+        ${s.nota ? `<p class="m-sec" style="font-size:13px;display:flex;gap:8px;align-items:center">${ico('candado')}${esc(s.nota)}</p>` : ''}
+      </aside>
+    </section>`,
+
+  'web-inicio': s => { const h = s.hero || {}; const sv = s.servicios || {}; return `
+    ${menuCab(s.menu, s.boton ? `<span class="m-btn chico">${esc(s.boton)}</span>` : '')}
+    <section class="m-hero">
+      <div>${h.etiqueta ? `<span class="m-etq">${esc(h.etiqueta)}</span>` : ''}<h1>${esc(h.titulo)}</h1>${h.texto ? `<p>${esc(h.texto)}</p>` : ''}
+        <div class="bts">${h.boton ? `<span class="m-btn">${esc(h.boton)}</span>` : ''}${h.boton2 ? `<span class="m-btn sec">${esc(h.boton2)}</span>` : ''}</div></div>
+      ${img(h.imagen, C.nombre)}
+    </section>
+    ${lista(sv.items).length ? `<section class="m-seccion" style="background:var(--c-fondo-app)"><h2>${esc(sv.titulo || 'Servicios')}</h2><div class="m-servicios">${lista(sv.items).map(i => `<div class="m-servicio"><h3>${esc(i.titulo)}</h3><p>${esc(i.texto)}</p>${i.precio ? `<span class="m-precio">${esc(i.precio)}</span>` : ''}</div>`).join('')}</div></section>` : ''}
+    ${s.testimonio ? `<section class="m-testimonio"><blockquote>“${esc(s.testimonio.texto)}”</blockquote><cite>${esc(s.testimonio.autor)}</cite></section>` : ''}
+    ${s.contacto ? `<section class="m-contacto"><div><h2>${esc(s.contacto.titulo)}</h2>${s.contacto.texto ? `<p>${esc(s.contacto.texto)}</p>` : ''}</div>${s.contacto.boton ? `<span class="m-btn">${esc(s.contacto.boton)}</span>` : ''}</section>` : ''}
+    ${pie()}`; },
+
+  'panel': s => sistema(s, () => { const m = s.metrica || {}; const g = s.grafico; const l = s.lista; const max = Math.max(1, ...lista(g?.valores).map(Number));
+    const dest = g?.destacar ?? lista(g?.valores).length - 1; return `
+    <div class="m-bento">
+      <div class="m-caja m-heroe"><h3>${esc(m.nombre)}</h3><p class="valor">${esc(m.valor)}</p>${m.detalle ? `<p class="det${/^[-−]/.test(m.detalle) ? ' baja' : ''}">${esc(m.detalle)}</p>` : ''}
+        ${lista(s.metricas).length ? `<div class="m-chicas">${lista(s.metricas).slice(0, 3).map(x => `<div><span>${esc(x.nombre)}</span><b>${esc(x.valor)}</b></div>`).join('')}</div>` : ''}</div>
+      ${g ? `<div class="m-caja"><h3>${esc(g.titulo)}${g.total ? `<span style="color:var(--c-texto)">${esc(g.total)}</span>` : ''}</h3><div class="m-barras">${lista(g.valores).map((v, i) => `<div class="b${i === dest ? ' on' : ''}">${i === dest && g.valor_destacado ? `<small>${esc(g.valor_destacado)}</small>` : ''}<i style="height:${Math.max(4, Number(v) / max * 100)}%"></i><em>${esc(lista(g.etiquetas)[i] ?? '')}</em></div>`).join('')}</div></div>` : ''}
+    </div>
+    ${l ? `<div class="m-caja m-lista"><h3>${esc(l.titulo || 'Te necesita')}<span>${lista(l.items).length}</span></h3>${lista(l.items).map(it => `<div class="fila"><div>${esc(it.texto)}${it.detalle ? `<span>${esc(it.detalle)}</span>` : ''}</div>${it.estado ? `<span class="m-estado ${claseEstado(it.estado)}">${esc(it.estado)}</span>` : ''}</div>`).join('')}</div>` : ''}`; }),
+
+  'tabla': s => sistema(s, () => { const cols = lista(s.columnas); const iEst = cols.findIndex(c => /estado/i.test(c)); const nums = cols.map((c, i) => /total|monto|precio|importe|saldo/i.test(c) && i !== iEst); return `
+    ${lista(s.filtros).length || s.buscar !== false ? `<div class="m-filtros">${lista(s.filtros).map((f, i) => `<span class="m-chip${i === 0 ? ' on' : ''}">${esc(f)}</span>`).join('')}${s.buscar !== false ? `<span class="buscar">${ico('buscar')}${esc(s.buscar || 'Buscar')}</span>` : ''}</div>` : ''}
+    <table class="m-tabla"><thead><tr>${cols.map((c, i) => `<th class="${nums[i] ? 'num' : ''}">${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${lista(s.filas).map((f, r) => `<tr class="${r === s.destacar ? 'on' : ''}">${lista(f).map((v, i) => `<td class="c${i}${i === iEst ? ' est' : ''}${nums[i] ? ' num' : ''}">${i === iEst ? `<span class="m-estado ${claseEstado(v)}">${esc(v)}</span>` : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }),
+
+  'chat': s => `
+    <div class="m-chat">
+      <div class="cab"><span class="m-ini">${C.logo ? `<img src="${esc(C.logo)}" alt="">` : esc(iniciales(s.contacto || C.nombre))}</span><div><b>${esc(s.contacto || C.nombre)}</b><span>${esc(s.estado || 'en línea')}</span></div></div>
+      <div class="msjs">${s.dia ? `<span class="dia">${esc(s.dia)}</span>` : ''}${lista(s.mensajes).map(m => { const yo = m.de !== 'cliente'; return `<div class="m-burbuja${yo ? ' yo' : ''}">${m.de === 'bot' ? `<span class="auto">${ico('rayo')}${esc(s.etiqueta_bot || 'Respuesta automática')}</span>` : ''}${esc(m.texto)}${m.hora ? `<span class="hora">${esc(m.hora)}</span>` : ''}</div>`; }).join('')}</div>
+      <div class="escribir"><div>Escribí un mensaje</div><i>${ico('enviar')}</i></div>
+    </div>`,
+
+  /* Captura real de un sitio o sistema que ya existe (una imagen alta se recorre con "recorrer"). */
+  'captura': s => `<img class="m-captura" src="${esc(s.imagen)}" alt="${esc(s.alt || C.nombre)}">`,
+
+  /* Pantalla libre: HTML propio para lo que no entra en las otras. Usa las mismas clases m-* y variables --c-*. */
+  'html': s => s.html || ''
+};
+/* Marco común de los sistemas: menú lateral, encabezado y barra inferior en el celular. */
+function sistema(s, cuerpo) {
+  const menu = lista(s.menu).length ? lista(s.menu) : ['Inicio'];
+  const activo = s.activo ?? 0;
+  return `<div class="m-app">
+    <aside class="m-lado"><div class="marca">${C.logo ? `<img src="${esc(C.logo)}" alt="${esc(C.nombre)}">` : esc(C.nombre)}</div><span class="grupo">Menú</span>
+      ${menu.map((t, i) => `<a class="${i === activo ? 'on' : ''}">${ico(icoMenu(t))}${esc(t)}</a>`).join('')}
+      <div class="usuario"><span class="m-ini">${esc(iniciales(s.usuario || 'Admin'))}</span><span>${esc(s.usuario || 'Administrador')}</span></div></aside>
+    <section class="m-main">
+      <div class="m-enc"><div><h1>${esc(s.titulo)}</h1>${s.subtitulo ? `<p>${esc(s.subtitulo)}</p>` : ''}</div>
+        <div class="der">${s.periodo ? `<span class="m-pildora">${ico('calendario')}${esc(s.periodo)}</span>` : ''}${s.accion ? `<span class="m-btn oscuro">${esc(s.accion)}</span>` : ''}</div></div>
+      ${cuerpo()}
+    </section>
+    <nav class="m-tabbar">${menu.slice(0, 4).map((t, i) => `<a class="${i === activo ? 'on' : ''}">${ico(icoMenu(t))}${esc(t)}</a>`).join('')}</nav>
+  </div>`;
+}
+const URLS = {'captura':'', 'tienda-inicio':'', 'tienda-producto':'/producto', 'tienda-carrito':'/carrito', 'web-inicio':'', 'panel':'/panel', 'tabla':'/panel'};
+function pantalla(s) {
+  const f = PANTALLAS[s?.tipo];
+  if (!f) return `<div class="pantalla"><p class="aviso-error" style="margin:40px">Tipo de pantalla desconocido: ${esc(s?.tipo)}</p></div>`;
+  return `<div class="pantalla">${f(s)}</div>`;
+}
+
+/* ---------- dispositivos ---------- */
+/* Cada maqueta tiene un tamaño de diseño (ancho × alto) y el script la escala a su caja. */
+function navegador(s, url) {
+  const dir = url || ((C.dominio || 'tuempresa.com') + (URLS[s?.tipo] ?? ''));
+  return `<div class="navegador"><div class="cromo"><span class="puntos3"><i></i><i></i><i></i></span><span class="url">${ico('candado')}${esc(dir)}</span></div><div class="m-vista">${pantalla(s)}</div></div>`;
+}
+const celular = s => `<div class="celular"><span class="isla"></span><div class="m-vista">${pantalla(s)}</div></div>`;
+function dispositivo(m) {
+  const tipo = m.dispositivo || (m.pantalla?.tipo === 'chat' ? 'celular' : 'escritorio');
+  if (tipo === 'celular') return { w: 414, h: 868, html: celular(m.pantalla) };
+  if (tipo === 'ambos') {
+    const k = .74;
+    return { w: 1400, h: 920, html: `<div style="position:absolute;left:0;top:0">${navegador(m.pantalla, m.url)}</div>
+      <div style="position:absolute;left:${1400 - 414 * k}px;top:${920 - 868 * k}px;width:414px;height:868px;transform:scale(${k});transform-origin:0 0">${celular(m.pantalla_celular || m.pantalla)}</div>` };
+  }
+  return { w: 1280, h: 840, html: navegador(m.pantalla, m.url) };
+}
+const caja = (m, d = 2) => { const x = dispositivo(m); return `<div class="disp-caja" data-a="disp" style="--d:${d}"><div class="disp-escala"><div class="disp" data-w="${x.w}" data-h="${x.h}" style="width:${x.w}px;height:${x.h}px"${m.recorrer ? ' data-recorrer' : ''}>${x.html}</div></div></div>`; };
+
+/* ---------- diapositivas ---------- */
+const etq = t => t ? `<p class="etiqueta" data-a>${fmt(t)}</p>` : '';
+const DIAPOS = {
+  portada: d => ({ fondo: 'claro', cuadricula: !d.maqueta, html: `
+    <div class="l-portada${d.maqueta ? ' con-maqueta' : ''}">
+      <div>
+        ${C.logo && d.mostrar_logo_cliente !== false ? `<div class="cliente-logo" data-a><img src="${esc(C.logo)}" alt="${esc(C.nombre)}"></div>` : ''}
+        ${etq(d.etiqueta || P.para || `Propuesta para ${C.nombre}`)}
+        <h1 class="t-gigante" data-a style="--d:1">${fmt(d.titulo)}</h1>
+        ${d.subtitulo ? `<p class="bajada secundario" data-a style="--d:2;margin-top:22px">${fmt(d.subtitulo)}</p>` : ''}
+        <div class="meta" data-a style="--d:3">
+          <div><span>Para</span>${esc(P.para ? P.para.replace(/^para\s+/i, '') : C.nombre)}</div>
+          ${P.fecha ? `<div><span>Fecha</span>${esc(P.fecha)}</div>` : ''}
+          <div><span>Preparó</span>${esc(P.contacto?.nombre ? P.contacto.nombre + ' · Nuvvora' : 'Nuvvora')}</div>
+        </div>
+      </div>
+      ${d.maqueta ? caja(d.maqueta) : ''}
+    </div>` }),
+  maqueta: d => ({ fondo: 'alterno', html: `
+    <div class="l-maqueta ${esc(d.lado || 'derecha')}">
+      <div class="texto">
+        ${etq(d.etiqueta)}
+        <h2 class="t-medio" data-a style="--d:1">${fmt(d.titulo)}</h2>
+        ${d.texto ? `<p class="bajada secundario" data-a style="--d:2">${fmt(d.texto)}</p>` : ''}
+        ${lista(d.puntos).length ? `<ul class="puntitos" data-a style="--d:3">${lista(d.puntos).map(p => `<li>${ico('check')}<span>${fmt(p)}</span></li>`).join('')}</ul>` : ''}
+      </div>
+      ${caja(d, 2)}
+    </div>` }),
+  puntos: d => ({ fondo: 'claro', html: `
+    <div class="l-puntos">
+      ${etq(d.etiqueta)}
+      <h2 class="t-grande" data-a style="--d:1;max-width:900px">${fmt(d.titulo)}</h2>
+      ${d.texto ? `<p class="bajada secundario" data-a style="--d:2;margin-top:18px">${fmt(d.texto)}</p>` : ''}
+      <ul class="items n${Math.min(4, lista(d.items).length)}">${lista(d.items).map((it, i) => `<li data-a style="--d:${i + 2}"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${fmt(it.titulo)}</h3>${it.texto ? `<p class="secundario">${fmt(it.texto)}</p>` : ''}</li>`).join('')}</ul>
+    </div>` }),
+  frase: d => ({ fondo: 'oscuro', cuadricula: true, html: `
+    <div class="l-frase">
+      ${etq(d.etiqueta)}
+      <h2 class="t-grande" data-a style="--d:1">${fmt(d.titulo)}</h2>
+      ${d.texto ? `<p class="bajada secundario" data-a style="--d:2">${fmt(d.texto)}</p>` : ''}
+    </div>` }),
+  cierre: d => { const c = P.contacto || {}; const wa = c.whatsapp ? `https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(c.mensaje || `Hola! Vi la propuesta para ${C.nombre} y quiero avanzar.`)}` : null; return { fondo: 'marca', html: `
+    <div class="l-cierre">
+      ${etq(d.etiqueta)}
+      <h2 class="t-gigante" data-a style="--d:1">${fmt(d.titulo)}</h2>
+      ${d.texto ? `<p class="bajada secundario" data-a style="--d:2;margin-top:22px">${fmt(d.texto)}</p>` : ''}
+      ${lista(d.pasos).length ? `<ol class="pasos" data-a style="--d:3;--n:${lista(d.pasos).length}">${lista(d.pasos).map(p => `<li>${fmt(p)}</li>`).join('')}</ol>` : ''}
+      <div class="acciones" data-a style="--d:4">
+        ${wa ? `<a class="boton boton--principal" href="${esc(wa)}" target="_blank" rel="noopener">${ico('whatsapp')}${esc(d.boton || 'Hablemos por WhatsApp')}</a>` : ''}
+        <button class="boton boton--secundario" type="button" data-ir="0">Volver al inicio</button>
+      </div>
+      ${(() => { const firma = [c.nombre, c.whatsapp && `WhatsApp +${String(c.whatsapp).replace(/\D/g, '')}`, c.email].filter(Boolean).map(esc).join(' · '); return firma ? `<p class="firma secundario" data-a style="--d:5">${firma}</p>` : ''; })()}
+    </div>` }; }
+};
+
+const mazo = document.getElementById('mazo');
+const diapos = lista(D.diapositivas);
+mazo.innerHTML = diapos.map((d, i) => {
+  const f = DIAPOS[d.tipo];
+  const r = f ? f(d) : { fondo: 'claro', html: `<p class="aviso-error">La diapositiva ${i + 1} tiene un tipo desconocido: "${esc(d.tipo)}". Tipos válidos: ${Object.keys(DIAPOS).join(', ')}.</p>` };
+  const fondo = d.fondo || r.fondo;
+  return `<section class="diapo${r.cuadricula && d.cuadricula !== false ? ' cuadricula' : ''}" id="diapositiva-${i + 1}" data-fondo="${esc(fondo)}" aria-roledescription="diapositiva" aria-label="${i + 1} de ${diapos.length}"><div class="dentro">${r.html}</div></section>`;
+}).join('');
+/* Barra: "Propuesta para {cliente}" o el texto de presentacion.para ("Para socios e inversores"). */
+{ const q = document.getElementById('para-quien'); if (P.para) q.textContent = P.para; else q.innerHTML = `Propuesta para <b>${esc(C.nombre || '')}</b>`; }
+const secciones = [...mazo.children];
+
+/* ---------- escala de las maquetas ---------- */
+const angosto = matchMedia('(max-width:959px)');
+function ajustar() {
+  for (const el of document.querySelectorAll('.disp')) {
+    const w = +el.dataset.w, h = +el.dataset.h, cj = el.closest('.disp-caja'), esc2 = el.parentElement;
+    const anchoDisp = cj.clientWidth;
+    const altoDisp = angosto.matches ? innerHeight * .62 : (cj.clientHeight || innerHeight * .6);
+    const s = Math.min(anchoDisp / w, altoDisp / h, 1.2);
+    el.style.transform = `scale(${s})`;
+    esc2.style.width = w * s + 'px';
+    esc2.style.height = h * s + 'px';
+  }
+}
+const ro = new ResizeObserver(() => ajustar());
+ro.observe(mazo);
+if (document.fonts) document.fonts.ready.then(ajustar);
+
+/* ---------- recorrido automático de una pantalla larga ---------- */
+/* Con "recorrer": true, la pantalla baja sola despacio cuando se llega a la diapositiva; se corta si la persona la toca. */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function recorrer(sec) {
+  if (reduce) return;
+  for (const d of sec.querySelectorAll('.disp[data-recorrer] .m-vista')) {
+    if (d._anim) continue;
+    const max = d.scrollHeight - d.clientHeight; if (max < 40) continue;
+    let parar = false; const corte = () => { parar = true; };
+    d.addEventListener('wheel', corte, { once: true, passive: true });
+    d.addEventListener('pointerdown', corte, { once: true });
+    d.addEventListener('touchstart', corte, { once: true, passive: true });
+    const dur = Math.min(9000, Math.max(3500, max * 6)); let t0 = null;
+    d._anim = true;
+    setTimeout(() => {
+      const paso = t => { if (parar || !secciones[actual]?.contains(d)) { d._anim = false; return; } t0 ??= t; const p = Math.min(1, (t - t0) / dur); d.scrollTop = max * (p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2); if (p < 1) requestAnimationFrame(paso); else setTimeout(() => { if (!parar) d.scrollTo({ top: 0, behavior: 'smooth' }); d._anim = false; }, 1600); };
+      requestAnimationFrame(paso);
+    }, 1400);
+  }
+}
+
+/* ---------- navegación ---------- */
+let actual = -1;
+const numero = document.getElementById('numero'), barra = document.getElementById('barra-progreso');
+const ant = document.getElementById('ant'), sig = document.getElementById('sig'), ayuda = document.getElementById('ayuda');
+const tactil = matchMedia('(pointer:coarse)').matches;
+ayuda.textContent = tactil ? 'Deslizá para avanzar' : 'Usá las flechas del teclado para avanzar';
+const ir = (i, suave = true) => { i = Math.max(0, Math.min(secciones.length - 1, i)); mazo.scrollTo({ left: i * mazo.clientWidth, behavior: suave && !reduce ? 'smooth' : 'auto' }); };
+function marcar(i) {
+  if (i === actual) return;
+  actual = i;
+  const sec = secciones[i];
+  sec.classList.add('vista');
+  document.body.dataset.fondo = sec.dataset.fondo;
+  numero.textContent = `${String(i + 1).padStart(2, '0')} / ${String(secciones.length).padStart(2, '0')}`;
+  barra.style.width = ((i + 1) / secciones.length * 100) + '%';
+  ant.disabled = i === 0; sig.disabled = i === secciones.length - 1;
+  if (i > 0) ayuda.classList.add('oculta');
+  try { history.replaceState(null, '', '#diapositiva-' + (i + 1)); } catch (e) {}
+  recorrer(sec);
+}
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) marcar(secciones.indexOf(e.target)); }, { root: mazo, threshold: .6 });
+secciones.forEach(s => io.observe(s));
+ant.addEventListener('click', () => ir(actual - 1));
+sig.addEventListener('click', () => ir(actual + 1));
+mazo.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(+b.dataset.ir); });
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); ir(0); }
+  else if (e.key === 'End') { e.preventDefault(); ir(secciones.length - 1); }
+});
+/* Rueda del mouse: si la diapositiva (o la pantalla de la maqueta) no tiene más para bajar, pasa a la siguiente. */
+let frenoRueda = 0;
+mazo.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  for (let n = e.target; n && n !== mazo; n = n.parentElement) {
+    if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) {
+      const arriba = n.scrollTop <= 0, abajo = n.scrollTop + n.clientHeight >= n.scrollHeight - 2;
+      if ((e.deltaY > 0 && !abajo) || (e.deltaY < 0 && !arriba)) return;
+    }
+  }
+  e.preventDefault();
+  const ahora = Date.now(); if (ahora < frenoRueda || Math.abs(e.deltaY) < 12) return;
+  frenoRueda = ahora + 750; ir(actual + (e.deltaY > 0 ? 1 : -1));
+}, { passive: false });
+
+/* Arranque: abre en la diapositiva del enlace (#diapositiva-3) o en la primera. */
+const m = /^#diapositiva-(\d+)$/.exec(location.hash);
+ajustar();
+requestAnimationFrame(() => { const i = m ? +m[1] - 1 : 0; ir(i, false); if (i === 0) marcar(0); });
+addEventListener('hashchange', () => { const h = /^#diapositiva-(\d+)$/.exec(location.hash); if (h && +h[1] - 1 !== actual) ir(+h[1] - 1); });
+}
+</script>
+</body>
+</html>

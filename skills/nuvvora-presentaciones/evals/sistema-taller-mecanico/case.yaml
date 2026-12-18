@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sistema-taller-mecanico
+expected_outcome: |
+  Una presentación HTML de un solo archivo, en diapositivas con el estilo de Nuvvora, que muestra el sistema del taller: panel, órdenes de trabajo con estados de cada auto, turnos y el aviso automático por WhatsApp al dueño del auto, con datos creíbles de un taller de San Rafael. Marca qué datos son supuestos.

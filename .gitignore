@@ -34,3 +34,7 @@ next-env.d.ts
 
 # large files
 nodejs.pkg
+
+# pruebas de skills (resultados de evaluaciones)
+/skills/*-workspace/
+/skills/revision-iteracion-*.html

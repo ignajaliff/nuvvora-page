@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tienda-mayorista-yerba
+expected_outcome: |
+  Una presentación HTML de un solo archivo, en diapositivas con el estilo de Nuvvora, que muestra la tienda online de La Tranquera con sus colores verde y crema, sus productos y precios reales, precio mayorista y minorista, en compu y celular, y cierra con un botón de WhatsApp. Lista para mandar por link.

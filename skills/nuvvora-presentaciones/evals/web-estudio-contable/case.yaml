@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: web-estudio-contable
+expected_outcome: |
+  Una presentación HTML de un solo archivo, en diapositivas con el estilo de Nuvvora, que muestra la web institucional del estudio en azul petróleo y el portal de clientes con vencimientos y carga de comprobantes, en compu y celular, con cierre de WhatsApp.

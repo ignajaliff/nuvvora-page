@@ -1,0 +1,121 @@
+{
+  "cliente": {
+    "nombre": "Nuvvora",
+    "rubro": "agencia de sistemas a medida por suscripción",
+    "dominio": "nuvvora.com",
+    "tipografia": "Inter",
+    "radio": 8,
+    "colores": { "primario": "#026eff", "fondo": "#ffffff", "texto": "#141a21" }
+  },
+  "presentacion": {
+    "titulo": "Nuvvora",
+    "para": "Para socios e inversores",
+    "descripcion": "Qué hace Nuvvora, cómo gana plata, con quién trabaja y cómo consigue clientes.",
+    "fecha": "18/12/2026",
+    "contacto": { "whatsapp": "5492615754512", "mensaje": "Hola! Vi la presentación de Nuvvora y me gustaría conversar." }
+  },
+  "diapositivas": [
+    {
+      "tipo": "portada",
+      "titulo": "Sistemas a medida para pymes, **por suscripción**",
+      "subtitulo": "Nuvvora construye el sistema de gestión de cada empresa sin cobrarle el desarrollo: una puesta en marcha única y después una cuota mensual con todo incluido.",
+      "mostrar_logo_cliente": false,
+      "maqueta": {
+        "dispositivo": "ambos",
+        "url": "nuvvora.com",
+        "pantalla": { "tipo": "captura", "imagen": "fotos/home.jpg", "alt": "Inicio de nuvvora.com" },
+        "pantalla_celular": { "tipo": "captura", "imagen": "fotos/home-celu.jpg", "alt": "nuvvora.com en el celular" }
+      }
+    },
+    {
+      "tipo": "puntos",
+      "etiqueta": "El problema",
+      "titulo": "Las pymes se manejan con **Excel y WhatsApp**",
+      "texto": "Son las tres situaciones desde las que llegan los clientes, y las que la web nombra en primer lugar.",
+      "items": [
+        { "titulo": "Todo funciona con Excel y WhatsApp", "texto": "Los datos se cargan varias veces, se pisan y los pedidos se pierden en el chat." },
+        { "titulo": "El sistema que compraron no se adapta", "texto": "Pagan por un producto genérico y siguen resolviendo a mano lo que no cubre." },
+        { "titulo": "Lo que armaron por su cuenta ya no alcanza", "texto": "Una planilla o una app casera que funcionó al principio y hoy frena el crecimiento." }
+      ]
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "La propuesta",
+      "titulo": "Un sistema a medida, **sin pagar el desarrollo**",
+      "texto": "En lugar de cobrar un desarrollo de miles de dólares, Nuvvora cobra una puesta en marcha y una cuota mensual. El precio está publicado en la web.",
+      "puntos": ["Primer módulo funcionando en 3 semanas", "Servidor, soporte y ajustes incluidos en la cuota", "Si el primer módulo no funciona en 3 semanas, se devuelve la puesta en marcha"],
+      "dispositivo": "escritorio",
+      "url": "nuvvora.com",
+      "recorrer": true,
+      "pantalla": { "tipo": "captura", "imagen": "fotos/home.jpg", "alt": "Inicio de nuvvora.com" }
+    },
+    {
+      "tipo": "puntos",
+      "etiqueta": "Modelo de ingresos",
+      "titulo": "Ingreso **recurrente** desde el primer mes",
+      "texto": "Cada cliente paga una vez para arrancar y después todos los meses. Cuando necesita otro proceso, suma un módulo y la cuota crece sin un nuevo desarrollo.",
+      "items": [
+        { "titulo": "Puesta en marcha", "texto": "Una sola vez, entre 350 y 500 USD. Cubre consultoría, desarrollo, carga de datos y capacitación." },
+        { "titulo": "Un módulo: 350 USD al mes", "texto": "Para empezar por el proceso que más le duele al cliente." },
+        { "titulo": "Tres módulos: 700 USD al mes", "texto": "El plan recomendado, para ordenar la operación completa." },
+        { "titulo": "Módulo extra: 250 USD al mes", "texto": "El cliente crece y la cuota crece con él. Pago anual: 12 meses al precio de 10." }
+      ]
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "Caso · Pinturería Rodeo, Argentina",
+      "titulo": "Cuatro sucursales, **un solo sistema**",
+      "texto": "Stock, precios y presupuestos de todas las sucursales en un solo lugar: los precios se actualizan en todas a la vez, el stock bajo avisa solo y cada presupuesto sale en PDF en segundos.",
+      "puntos": ["Reemplazó planillas de Excel impresas y enviadas a cada sucursal", "“Gracias a Nuvvora tuvimos 100% control de nuestros procesos desde un solo lugar.” Leo Oscar Herrera, CEO"],
+      "dispositivo": "escritorio",
+      "url": "Sistema de Pinturería Rodeo",
+      "pantalla": { "tipo": "captura", "imagen": "fotos/rodeo-sistema.jpg", "alt": "Panel del sistema de Pinturería Rodeo" }
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "Caso · Filari, Chile",
+      "titulo": "Proyectos inmobiliarios con **trazabilidad real**",
+      "texto": "Constructoras, inspectores y clientes trabajan sobre la misma plataforma: avance, documentos y control de calidad de cada proyecto.",
+      "puntos": ["“Hoy gestionamos todos nuestros proyectos en un solo sistema, con control total y trazabilidad real.” Rodrigo Estay, CEO"],
+      "lado": "izquierda",
+      "dispositivo": "escritorio",
+      "url": "Sistema de Filari",
+      "pantalla": { "tipo": "captura", "imagen": "fotos/filari-sistema.jpg", "alt": "Panel del sistema de Filari" }
+    },
+    {
+      "tipo": "frase",
+      "etiqueta": "Clientes",
+      "titulo": "**11 empresas** en Argentina, Chile e Italia ya trabajan sobre un sistema Nuvvora",
+      "texto": "Aconcagua, Filari, Pinturería Rodeo, Kristalina, Lash House, Eccotap, Pragma Controllers, Zimiento, Hell's Burger, Full Box y La Vid Club."
+    },
+    {
+      "tipo": "maqueta",
+      "etiqueta": "Cómo llegan los clientes",
+      "titulo": "La web vende **por WhatsApp**",
+      "texto": "Cada botón del sitio abre WhatsApp con un mensaje según el problema del visitante, así la primera charla ya arranca con contexto.",
+      "puntos": ["Precios publicados: sin ida y vuelta de presupuestos", "Casos con nombre, foto y el sistema real", "Dice cuándo no conviene, así filtra a quien no es cliente"],
+      "lado": "izquierda",
+      "dispositivo": "celular",
+      "recorrer": true,
+      "pantalla": { "tipo": "captura", "imagen": "fotos/home-celu.jpg", "alt": "nuvvora.com en el celular" }
+    },
+    {
+      "tipo": "puntos",
+      "etiqueta": "Cómo se entrega",
+      "titulo": "De la primera charla al sistema en uso",
+      "items": [
+        { "titulo": "Charla de 30 minutos", "texto": "El cliente cuenta qué proceso le da más problemas. Si no le conviene un sistema a medida, se lo decimos." },
+        { "titulo": "Demo gratis con su problema", "texto": "Trae su Excel y ve cómo quedaría, antes de pagar nada." },
+        { "titulo": "Primer módulo en 3 semanas", "texto": "Se empieza por un solo proceso, con el equipo del cliente usándolo." },
+        { "titulo": "Crece con el negocio", "texto": "Cada proceso nuevo se suma como módulo, sin otro desarrollo." }
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿Lo **conversamos**?",
+      "texto": "Te mostramos los sistemas en uso y los números del negocio en una reunión.",
+      "pasos": ["Reunión de 30 minutos", "Recorrida por los sistemas de los clientes", "Números del negocio y próximos pasos"],
+      "boton": "Coordinar una reunión"
+    }
+  ]
+}
