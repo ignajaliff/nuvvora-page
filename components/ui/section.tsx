@@ -31,7 +31,7 @@ export function Section({
 
 export function SectionTitle({ id, title, className }: { id?: string; title: ReactNode; className?: string }) {
   return (
-    <Reveal className={cn("mx-auto mb-10 max-w-3xl text-center md:mb-14", className)}>
+    <Reveal className={cn("mb-10 max-w-3xl md:mb-14", className)}>
       <h2 id={id}>{title}</h2>
     </Reveal>
   );

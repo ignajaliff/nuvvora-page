@@ -49,7 +49,7 @@ const opciones: { nombre: string; celdas: Celda[]; nuvvora?: boolean }[] = [
     nombre: "Nuvvora",
     nuvvora: true,
     celdas: [
-      "500 USD de puesta en marcha, una sola vez",
+      "600 USD de puesta en marcha, una sola vez",
       "350 USD, todo incluido, sin cobrar por usuario",
       "Exactamente tu proceso, incluyendo casos excepcionales: un solo sistema en lugar de varias herramientas",
       LogoNuvvora,
@@ -65,7 +65,7 @@ function ContenidoCelda({ celda }: { celda: Celda }) {
 export const Comparacion = () => {
   return (
     <Section labelledBy="comparacion-titulo">
-      <SectionTitle id="comparacion-titulo" title="Tus cuatro opciones, lado a lado" className="mx-0 text-left" />
+      <SectionTitle id="comparacion-titulo" title="Tus cuatro opciones, lado a lado" />
 
       {/* Escritorio: tabla */}
       <Reveal className="tarjeta tarjeta--blanca hidden overflow-hidden rounded-none md:block">
@@ -133,7 +133,7 @@ export const Comparacion = () => {
         ))}
       </ul>
 
-      {/* Explicación de la puesta en marcha */}
+      {/* Explicación de la puesta en marcha: centrada (una de las dos excepciones; el resto va a la izquierda). */}
       <Reveal className="mx-auto mt-8 max-w-3xl text-center md:mt-10">
         <h3>¿Para qué es la puesta en marcha?</h3>
         <p className="parrafo texto-secundario mx-auto mt-3">

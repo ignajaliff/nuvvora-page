@@ -46,7 +46,8 @@ export const Preguntas = () => {
 
   return (
     <Section id="preguntas" alt labelledBy="preguntas-titulo">
-      <SectionTitle id="preguntas-titulo" title="Preguntas frecuentes" />
+      {/* Sección centrada: título y lista (una de las dos excepciones; el resto de los títulos va a la izquierda). */}
+      <SectionTitle id="preguntas-titulo" title="Preguntas frecuentes" className="mx-auto text-center" />
 
       <Reveal className="mx-auto grid max-w-3xl gap-3">
         {preguntas.map((item, i) => {

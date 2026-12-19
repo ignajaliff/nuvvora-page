@@ -49,7 +49,7 @@ export const ComoFunciona = () => {
         ))}
       </ol>
 
-      <p className="texto-chico texto-secundario mx-auto mt-8 max-w-measure text-center md:mt-10">
+      <p className="texto-chico texto-secundario mt-8 max-w-measure md:mt-10">
         De tu parte: una hora para la demo y una hora con tu equipo después de la entrega.
       </p>
     </Section>

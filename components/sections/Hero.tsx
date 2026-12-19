@@ -22,7 +22,8 @@ const beneficios = [
 ];
 
 // Cada fila: cuándo, título y línea chica (los dos opcionales) y monto.
-// La fila resaltada con la luz azul es la primera cuota. Los montos en cero se muestran en gris.
+// La fila resaltada con la luz azul es la Semana 3, cuando el sistema ya funciona. Los montos en cero se muestran en gris
+// (salvo en la fila resaltada, que va en blanco).
 const SIN_COSTO = "0,00 USD";
 const filasFactura: { cuando: string; titulo?: string; detalle?: string; monto: string; destacada?: boolean }[] = [
   { cuando: "Antes de empezar", detalle: "Charla, reconocimiento y demo con tu problema", monto: SIN_COSTO },
@@ -36,12 +37,12 @@ const filasFactura: { cuando: string; titulo?: string; detalle?: string; monto: 
     cuando: "Semana 2",
     titulo: "Desarrollo y puesta en marcha",
     detalle: "Construcción, carga de tus datos y capacitación",
-    monto: "500,00 USD",
+    monto: "600,00 USD",
   },
   {
     cuando: "Semana 3",
     titulo: "Ya tenés tu sistema operativo con tu equipo usándolo",
-    monto: "350,00 USD",
+    monto: SIN_COSTO,
     destacada: true,
   },
   {
@@ -199,11 +200,12 @@ export const Hero = () => {
         </div>
       </section>
 
-      {/* Fila de clientes: franja baja en una caja gris, al ancho del contenido.
+      {/* Fila de clientes: franja blanca a todo el ancho de la pantalla, con una línea fina arriba y abajo
+          (sin líneas a los costados).
           En celular el rótulo va arriba. Los logos pasan uno detrás de otro (estilos en app/globals.css). */}
-      <div className="contenedor">
-        <div className="rounded-card bg-gris">
-          <div className="contenedor flex flex-col items-center gap-4 py-5 lg:flex-row lg:gap-12">
+      <div className="border-y border-ink-soft bg-white">
+        <div className="contenedor">
+          <div className="flex flex-col items-center gap-4 py-5 lg:flex-row lg:gap-12">
             {/* En celular el rótulo puede ocupar dos líneas; en escritorio va en una sola. */}
             <p className="flex-shrink-0 text-center font-rotulo text-[12px] font-medium uppercase tracking-[0.02em] text-ink-soft lg:whitespace-nowrap lg:text-left">
               Empresas que hoy trabajan sobre un sistema Nuvvora

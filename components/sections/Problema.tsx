@@ -46,7 +46,7 @@ export const Problema = () => {
                 href={whatsappConMensaje(s.mensaje)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tarjeta group flex h-full flex-col p-6 transition-colors duration-200 hover:bg-gris-hover md:p-8"
+                className="tarjeta tarjeta--degradado group flex h-full flex-col rounded-[2px] border-[0.5px] p-6 md:p-8"
               >
                 <h3>{s.titulo}</h3>
                 <p className="texto-secundario mt-3 flex-1">{s.texto}</p>
@@ -66,7 +66,7 @@ export const Problema = () => {
       </ul>
 
       {/* Frase de cierre: centrada, en tarjeta oscura. */}
-      <Reveal className="tarjeta tarjeta--oscura mx-auto mt-8 max-w-xl px-8 py-6 text-center md:mt-10">
+      <Reveal className="tarjeta tarjeta--oscura mt-8 max-w-xl px-8 py-6 md:mt-10">
         <p className="font-heading text-[19px] font-normal leading-snug text-white">
           No es un problema de tu gente.
           <br />

@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Completar } from "@/components/ui/completar";
 import { Reveal, Section, SectionTitle } from "@/components/ui/section";
 
 const planes = [
@@ -40,15 +39,15 @@ export const Precios = () => {
         ))}
       </ul>
 
-      <Reveal className="texto-chico texto-secundario mx-auto mt-8 max-w-3xl md:mt-10 md:text-center">
+      <Reveal className="texto-chico texto-secundario mt-8 max-w-3xl md:mt-10">
         <ul className="space-y-2">
           <li>
-            Puesta en marcha: <Completar>350 a 500</Completar> USD, una sola vez.
+            Puesta en marcha: 600 USD, una sola vez.
           </li>
           <li>Pago anual: 12 meses al precio de 10.</li>
           <li>Más de 300 usuarios: lo cotizamos a medida.</li>
         </ul>
-        <p className="mx-auto mt-6 max-w-measure border-t border-line pt-6">
+        <p className="mt-6 max-w-measure border-t border-line pt-6">
           Un módulo es un proceso completo de tu empresa, como pedidos, stock y precios, o sueldos, con todas sus
           pantallas.
         </p>

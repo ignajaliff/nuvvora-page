@@ -237,6 +237,22 @@ html {
     border-color: var(--color-border-strong);
   }
 
+  /* Tarjeta con relleno de blanco a gris y borde en degradé, del gris del texto secundario al azul del botón
+     del hero. El relleno se pinta hasta el borde (padding-box) y el degradé debajo (border-box): como el borde
+     es transparente, se ve el degradé. El ancho y el radio del borde se ponen en cada uso. */
+  .tarjeta--degradado {
+    border-color: transparent;
+    background:
+      linear-gradient(to bottom right, var(--color-bg), var(--color-gris)) padding-box,
+      linear-gradient(to bottom right, var(--color-text-secondary), var(--color-brand)) border-box;
+  }
+
+  .tarjeta--degradado:hover {
+    background:
+      linear-gradient(to bottom right, var(--color-bg), var(--color-gris-hover)) padding-box,
+      linear-gradient(to bottom right, var(--color-text-secondary), var(--color-brand)) border-box;
+  }
+
   /* Oscura: redefine los colores de texto y línea, así lo que va adentro se ve bien sin tocar cada pieza */
   .tarjeta--oscura {
     --color-text: var(--color-oscuro-texto);

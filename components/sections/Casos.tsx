@@ -1,9 +1,9 @@
 "use client";
 
-// Casos: tres destacados uno debajo del otro, sin marco ni separadores (información de un lado y video del
+// Casos: dos destacados uno debajo del otro, sin marco ni separadores (información de un lado y video del
 // sistema del otro, en proporción 16:9) y el resto en tarjetas chicas.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Play } from "lucide-react";
@@ -63,21 +63,6 @@ const destacados: CasoDestacado[] = [
     respaldo: { antes: "2 días", ahora: "1 hora" },
   },
   {
-    id: "rodeo",
-    empresa: "Pinturería Rodeo",
-    logo: "/images/rodeo_logo.png",
-    pais: "Argentina",
-    titulo: "Gestión completa de pinturerías",
-    sistema:
-      "Stock, precios y presupuestos de todas las sucursales en un solo lugar: los precios se actualizan en todas a la vez, el stock bajo avisa solo y cada presupuesto sale en PDF en segundos.",
-    cita: "Centralizamos stock, precios y presupuestos de todas las sucursales en una sola plataforma.",
-    persona: { nombre: "Leo Oscar Herrera", rol: "CEO & Fundador", foto: "/images/pintureria.avif" },
-    href: "/pintureria-rodeo",
-    invertido: true,
-    video: CASE_VIDEOS.rodeo,
-    respaldo: { captura: "/images/dashboardrodeo.png" },
-  },
-  {
     id: "filari",
     empresa: "Filari",
     logo: "/images/filari_logo.png",
@@ -88,12 +73,23 @@ const destacados: CasoDestacado[] = [
     cita: "Hoy gestionamos todos nuestros proyectos en un solo sistema, con control total y trazabilidad real.",
     persona: { nombre: "Rodrigo Estay", rol: "CEO & Fundador", foto: "/images/filari-photo.jpeg" },
     href: "/filari",
+    invertido: true,
     video: CASE_VIDEOS.filari,
     respaldo: { captura: "/images/dashboardfilari.png" },
   },
 ];
 
 const chicos: CasoChico[] = [
+  {
+    empresa: "Pinturería Rodeo",
+    logo: "/images/rodeo_logo.png",
+    pais: "Argentina",
+    titulo: "Gestión completa de pinturerías",
+    sistema:
+      "Stock, precios y presupuestos de todas las sucursales en un solo lugar: los precios se actualizan en todas a la vez, el stock bajo avisa solo y cada presupuesto sale en PDF en segundos.",
+    persona: { nombre: "Leo Oscar Herrera", rol: "CEO & Fundador", foto: "/images/pintureria.avif" },
+    href: "/pintureria-rodeo",
+  },
   {
     empresa: "Kristalina",
     logo: "/images/kristalina_logo.png",
@@ -226,6 +222,49 @@ function BotonDetalle({ href, empresa }: { href: string; empresa: string }) {
   );
 }
 
+/**
+ * Video propio del sistema. Se reproduce en bucle mientras está en pantalla y se detiene al salir, para no
+ * gastar batería ni datos. Sin sonido (así el navegador lo deja arrancar solo) y sin controles: no se puede pausar,
+ * agrandar ni abrir en ventana flotante.
+ */
+function VideoEnBucle({ video, empresa, className }: { video: CaseVideo; empresa: string; className: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // React no siempre aplica `muted` al hidratar; sin esto el navegador bloquea la reproducción automática.
+    el.muted = true;
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (entrada.isIntersecting) el.play().catch(() => {});
+        else el.pause();
+      },
+      { threshold: 0.25 }
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
+  return (
+    <div className={className}>
+      <video
+        ref={ref}
+        src={video.src}
+        poster={video.poster}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        disablePictureInPicture
+        controlsList="nodownload nofullscreen noremoteplayback"
+        aria-label={`Video del sistema de ${empresa}`}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+    </div>
+  );
+}
+
 /** Espacio del video. Mientras no haya video muestra una captura del sistema o el resultado en grande. */
 function EspacioVideo({ caso, className }: { caso: CasoDestacado; className?: string }) {
   const [reproduciendo, setReproduciendo] = useState(false);
@@ -264,21 +303,23 @@ function EspacioVideo({ caso, className }: { caso: CasoDestacado; className?: st
     );
   }
 
+  const embed = embedUrl(video.src);
+
+  // Archivo propio (en /public): se reproduce solo, en bucle, sin sonido y sin controles.
+  if (!embed) {
+    return <VideoEnBucle video={video} empresa={empresa} className={caja} />;
+  }
+
   if (reproduciendo) {
-    const embed = embedUrl(video.src);
     return (
       <div className={caja}>
-        {embed ? (
-          <iframe
-            src={embed}
-            title={`Video del sistema de ${empresa}`}
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full"
-          />
-        ) : (
-          <video src={video.src} controls autoPlay playsInline className="absolute inset-0 h-full w-full bg-ink object-contain" />
-        )}
+        <iframe
+          src={embed}
+          title={`Video del sistema de ${empresa}`}
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full"
+        />
       </div>
     );
   }
@@ -349,7 +390,7 @@ export const Casos = () => {
       </div>
 
       {/* Resto de los casos */}
-      <ul className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3 md:gap-6">
+      <ul className="mt-16 grid gap-4 md:mt-24 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
         {chicos.map((c, i) => (
           <li key={c.empresa}>
             <Reveal delay={i * 0.08} className="tarjeta tarjeta--blanca flex h-full flex-col p-6 md:p-8">
