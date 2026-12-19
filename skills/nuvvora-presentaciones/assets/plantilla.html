@@ -80,18 +80,15 @@ body[data-fondo=oscuro] .barra .para b,body[data-fondo=oscuro] .barra .numero,bo
 body[data-fondo=marca] .progreso i{background:#fff}
 body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb(255 255 255 / .7)}
 
-/* Mazo: las diapositivas están apiladas y se ve la activa. El cambio lo tapa un "telón líquido" (WebGL, en el azul
-   de la marca, con borde de metal líquido como el del sitio): la anterior se hunde y desenfoca debajo, y la nueva
-   aparece cuando el líquido se retira. */
+/* Mazo: las diapositivas están apiladas y se ve la activa. Al cambiar, una línea azul fina se dibuja por el medio
+   mientras el contenido se desvanece, y la nueva diapositiva se abre desde esa línea hacia arriba y hacia abajo. */
 .mazo{position:fixed;inset:0;overflow:hidden;background:var(--ink)}
 .diapo{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:var(--top) var(--pad) var(--bottom);display:flex;visibility:hidden;background:var(--bg);touch-action:pan-y;scrollbar-width:thin}
 .diapo.activa{visibility:visible;z-index:2}
-.diapo.se-va{transform:scale(.93);filter:blur(5px);transition:transform .62s cubic-bezier(.7,0,.84,0),filter .62s ease-in}
-.diapo.llega{animation:llega 1.4s cubic-bezier(.16,1,.3,1) both}
-@keyframes llega{from{transform:scale(1.07)}to{transform:none}}
-.telon{position:fixed;inset:0;z-index:20;width:100%;height:100%;pointer-events:none;visibility:hidden}
-.telon.on{visibility:visible}
-.telon-css{position:fixed;inset:0;z-index:20;display:none;pointer-events:none;background:var(--brand)}
+.diapo.debajo{visibility:visible;z-index:1;pointer-events:none}
+.diapo.llega{animation:llega 1.2s cubic-bezier(.16,1,.3,1) both}
+@keyframes llega{from{transform:scale(1.025)}to{transform:none}}
+.linea{position:fixed;z-index:20;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:var(--brand);pointer-events:none;opacity:0}
 .diapo>.dentro{position:relative;z-index:1;width:100%;max-width:1320px;margin:auto}
 .diapo[data-fondo=alterno]{background:var(--bg-alt)}
 .diapo[data-fondo=oscuro]{background:var(--ink);color:#fff}
@@ -137,6 +134,8 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 .diapo.vista .fantasma{opacity:.55;transform:translate3d(calc(var(--mx,0) * -46px),calc(var(--my,0) * -30px),0);transition-delay:var(--base,0ms),0ms}
 .diapo[data-fondo=oscuro] .fantasma,.diapo[data-fondo=marca] .fantasma{-webkit-text-stroke-color:rgb(255 255 255 / .16)}
 @media(max-width:700px){.fantasma{display:none}}
+
+.diapo.se-va .dentro,.diapo.se-va .fantasma{opacity:0;transform:translateY(-14px);filter:blur(3px);transition:opacity .38s ease,transform .5s cubic-bezier(.4,0,.2,1),filter .38s ease}
 
 /* Cuadrícula de fondo con una linterna: cerca del mouse las líneas se encienden en azul. */
 .diapo.cuadricula::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgb(2 110 255 / .55) 1px,transparent 1px),linear-gradient(90deg,rgb(2 110 255 / .55) 1px,transparent 1px);background-size:64px 64px;background-position:center;-webkit-mask-image:radial-gradient(300px circle at var(--sx,-999px) var(--sy,-999px),#000,transparent 70%);mask-image:radial-gradient(300px circle at var(--sx,-999px) var(--sy,-999px),#000,transparent 70%);opacity:0;transition:opacity .6s}
@@ -604,7 +603,7 @@ body.en-general .barra,body.en-general .pie,body.en-general .progreso{opacity:0;
   .diapo{position:relative;inset:auto;visibility:visible;height:900px;page-break-after:always;break-after:page;overflow:hidden;animation:none!important}
   [data-a],.c,.disp-caja,.disp-escala,.tel-ambos .celular,.m-anim,.m-barras .b i,.l-puntos .items li::before{opacity:1!important;transform:none!important;filter:none!important;transition:none!important;animation:none!important}
   .w.acento{background-size:100% .32em}
-  .m-escribiendo,.scan,.reflejo,.telon,.telon-css,.general-titulo{display:none}
+  .m-escribiendo,.scan,.reflejo,.linea,.general-titulo{display:none}
   .diapo::before,.diapo::after{display:none}
 }
 </style>
@@ -616,7 +615,7 @@ body.en-general .barra,body.en-general .pie,body.en-general .progreso{opacity:0;
 </header>
 <main class="mazo" id="mazo" aria-roledescription="presentación"></main>
 <div class="general-titulo" aria-hidden="true">Todas las diapositivas · elegí una o tocá Esc</div>
-<div class="telon-css" id="telon-css" aria-hidden="true"></div>
+<div class="linea" id="linea-a" aria-hidden="true"></div><div class="linea" id="linea-b" aria-hidden="true"></div>
 <footer class="pie">
   <span class="ayuda" id="ayuda"></span>
   <nav class="nav-puntos" id="nav-puntos" aria-label="Diapositivas"></nav>
@@ -1035,76 +1034,23 @@ function contar(sec) {
   }
 }
 
-/* ---------- telón líquido ---------- */
-/* Un líquido azul de la marca, con borde de metal líquido (como el del sitio de Nuvvora), cruza la pantalla:
-   tapa la diapositiva que se va y, al retirarse, deja ver la nueva. Se dibuja con WebGL; si el navegador no puede,
-   lo reemplaza una cortina azul simple. */
-const FRAG = `precision highp float;
-uniform vec2 r; uniform float p, t, d;
-float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 q){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(q);q=q*2.03+vec2(1.7,9.2);a*=.5;}return v;}
-void main(){
-  vec2 uv=gl_FragCoord.xy/r; vec2 q=vec2(uv.x*r.x/r.y,uv.y);
-  float x=d>0.?1.-uv.x:uv.x;
-  float w=fbm(q*2.1+vec2(t*.35,-t*.22));
-  float f=x*.86+(uv.y-.5)*.16+(w-.5)*.5;
-  float lead=p, trail=p-1.9;
-  float a=smoothstep(lead+.003,lead-.003,f)*smoothstep(trail-.003,trail+.003,f);
-  if(a<.001){gl_FragColor=vec4(0.);return;}
-  float e=min(abs(f-lead),abs(f-trail));
-  float flujo=fbm(q*3.2+vec2(t*.5,t*.27)+w*2.4);
-  vec3 col=mix(vec3(.0,.17,.55),vec3(.008,.43,1.),smoothstep(.25,.75,flujo));
-  col+=pow(fbm(q*5.5-t*.35+flujo*3.),3.)*vec3(.45,.7,1.)*1.3;
-  float banda=smoothstep(.11,0.,e);
-  float rayas=.5+.5*sin(f*46.+flujo*14.-t*5.);
-  vec3 metal=mix(vec3(.6,.78,1.),vec3(1.),rayas*rayas);
-  metal=mix(metal,vec3(.02,.12,.42),smoothstep(.75,1.,sin(f*23.+flujo*9.-t*3.))*.75);
-  col=mix(col,metal,banda*.95);
-  col=mix(col,vec3(.01,.08,.3),smoothstep(.012,0.,abs(e-.06))*.55*step(.02,e));
-  col+=smoothstep(.012,0.,e)*.8;
-  gl_FragColor=vec4(col,a);
-}`;
-const telon = (() => {
-  if (reduce) return null;
-  try {
-    const cv = document.createElement('canvas'); cv.className = 'telon'; cv.setAttribute('aria-hidden', 'true');
-    const gl = cv.getContext('webgl', { premultipliedAlpha: false, antialias: false, alpha: true });
-    if (!gl) return null;
-    const sh = (tipo, src) => { const o = gl.createShader(tipo); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-    const pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-    const uR = gl.getUniformLocation(pr, 'r'), uP = gl.getUniformLocation(pr, 'p'), uT = gl.getUniformLocation(pr, 't'), uD = gl.getUniformLocation(pr, 'd');
-    document.body.appendChild(cv);
-    const medir = () => { const k = Math.min(1, 1280 / innerWidth) * Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); gl.viewport(0, 0, cv.width, cv.height); };
-    medir(); addEventListener('resize', medir);
-    const t0 = performance.now();
-    const dibujar = (p, d) => { gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uP, p); gl.uniform1f(uT, (performance.now() - t0) / 1000); gl.uniform1f(uD, d); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    const tramo = (de, a, dur, ease, d) => new Promise(ok => { const s0 = performance.now(); const paso = t => { const k = Math.min(1, Math.max(0, (t - s0) / dur)); dibujar(de + (a - de) * ease(k), d); if (k < 1) requestAnimationFrame(paso); else ok(); }; requestAnimationFrame(paso); });
-    // Tapa acelerando y destapa frenando, con la misma velocidad en el medio: el líquido pasa de un tirón.
-    const entra = k => k * k, sale = k => 1 - (1 - k) ** 3;
-    return {
-      async pasar(d, cambio) { cv.classList.add('on'); await tramo(-.45, 1.4, 620, entra, d); cambio(); await tramo(1.4, 3.25, 930, sale, d); cv.classList.remove('on'); },
-      async abrir(cambio) { cv.classList.add('on'); dibujar(1.4, 1); cambio(); await new Promise(ok => setTimeout(ok, 380)); await tramo(1.4, 3.25, 1250, sale, 1); cv.classList.remove('on'); }
-    };
-  } catch (e) { return null; }
-})();
-const telonSimple = {
-  async pasar(d, cambio) {
-    const el = document.getElementById('telon-css'); el.style.display = 'block';
-    const lleno = 'inset(0 0 0 0)', a = d > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', b = d > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
-    await el.animate([{ clipPath: a }, { clipPath: lleno }], { duration: 520, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }).finished;
-    cambio();
-    await el.animate([{ clipPath: lleno }, { clipPath: b }], { duration: 780, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).finished;
-    el.style.display = 'none';
-  }
-};
+/* ---------- corte de línea ---------- */
+/* Una línea azul fina se dibuja de lado a lado por el medio (desde la izquierda al avanzar, desde la derecha al volver)
+   y la nueva diapositiva se abre desde ahí; la línea se parte en dos y acompaña los bordes de la apertura. */
+const lineaA = document.getElementById('linea-a'), lineaB = document.getElementById('linea-b');
+const CURVA = 'cubic-bezier(.76,0,.24,1)';
+async function cortar(d, cambio) {
+  lineaB.style.opacity = 0;
+  await lineaA.animate([{ opacity: 1, transform: 'scaleX(0)', transformOrigin: d > 0 ? '0 50%' : '100% 50%' }, { opacity: 1, transform: 'scaleX(1)', transformOrigin: d > 0 ? '0 50%' : '100% 50%' }], { duration: 520, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished;
+  const nueva = cambio();
+  const op = { duration: 820, easing: CURVA, fill: 'forwards' };
+  await Promise.all([
+    nueva.animate([{ clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0% 0 0% 0)' }], { duration: 820, easing: CURVA }).finished,
+    lineaA.animate([{ top: '50%', opacity: 1 }, { top: '0%', opacity: .9, offset: .85 }, { top: '0%', opacity: 0 }], op).finished,
+    lineaB.animate([{ top: '50%', opacity: 1 }, { top: '100%', opacity: .9, offset: .85 }, { top: '100%', opacity: 0 }], op).finished
+  ]);
+  for (const l of [lineaA, lineaB]) { l.getAnimations().forEach(a => a.cancel()); l.style.opacity = 0; }
+}
 
 /* ---------- navegación ---------- */
 let actual = -1, ocupado = false, pendiente = null, general = false;
@@ -1114,7 +1060,7 @@ const puntosNav = document.getElementById('nav-puntos');
 puntosNav.innerHTML = secciones.map((_, i) => `<button type="button" data-ir="${i}" aria-label="Ir a la diapositiva ${i + 1}"></button>`).join('');
 const tactil = matchMedia('(pointer:coarse)').matches;
 ayuda.textContent = tactil ? 'Deslizá para avanzar' : 'Flechas para avanzar · G para ver todas';
-const CLASES = ['activa', 'se-va', 'llega', 'vista', 'oculta', 'elegida'];
+const CLASES = ['activa', 'debajo', 'se-va', 'llega', 'vista', 'oculta', 'elegida'];
 const reiniciar = sec => { sec.classList.remove(...CLASES); sec.style.transform = ''; sec.scrollTop = 0; for (const v of sec.querySelectorAll('.disp[data-recorrer] .m-vista')) v.scrollTop = 0; for (const e of sec.querySelectorAll('.disp-escala')) e.style.transform = ''; };
 const entrar = sec => { descifrar(sec); contar(sec); recorrer(sec); };
 function marcar(i) {
@@ -1128,14 +1074,15 @@ function marcar(i) {
   try { history.replaceState(null, '', '#diapositiva-' + (i + 1)); } catch (e) {}
 }
 /* Deja la diapositiva i sola en pantalla y arranca su entrada (base: cuánto espera el contenido, en ms). */
-function mostrar(i, base, llega) {
+function mostrar(i, base, llega, debajo) {
   const nueva = secciones[i];
-  for (const sec of secciones) reiniciar(sec);
+  for (const sec of secciones) if (sec !== debajo) reiniciar(sec);
   nueva.style.setProperty('--base', base + 'ms');
   void nueva.offsetWidth;
   nueva.classList.add('activa'); if (llega) nueva.classList.add('llega');
   marcar(i);
   requestAnimationFrame(() => requestAnimationFrame(() => { if (secciones[actual] === nueva && !general) { nueva.classList.add('vista'); entrar(nueva); } }));
+  return nueva;
 }
 function ir(i, animar = true) {
   i = Math.max(0, Math.min(secciones.length - 1, i));
@@ -1143,11 +1090,11 @@ function ir(i, animar = true) {
   if (ocupado) { pendiente = i; return; }
   if (i === actual) return;
   const prev = actual >= 0 ? secciones[actual] : null, d = i > actual ? 1 : -1;
-  const t = animar && prev && !reduce ? (telon || telonSimple) : null;
-  if (!t) return mostrar(i, 0, false);
+  if (!animar || !prev || reduce) return mostrar(i, 0, false);
   ocupado = true; prev.classList.add('se-va');
-  t.pasar(d, () => mostrar(i, 60, true)).then(() => {
-    ocupado = false;
+  // La anterior queda debajo (solo su fondo) mientras la nueva se abre encima.
+  cortar(d, () => { prev.classList.add('debajo'); return mostrar(i, 120, true, prev); }).then(() => {
+    reiniciar(prev); ocupado = false;
     if (pendiente !== null && pendiente !== actual) { const p = pendiente; pendiente = null; ir(p); } else pendiente = null;
   });
 }
@@ -1239,12 +1186,11 @@ if (!tactil && !reduce) {
   });
 }
 
-/* Arranque: abre en la diapositiva del enlace (#diapositiva-3) o en la primera; con el telón, el líquido se retira. */
+/* Arranque: abre en la diapositiva del enlace (#diapositiva-3) o en la primera. */
 const m = /^#diapositiva-(\d+)$/.exec(location.hash);
 ajustar();
 { const i0 = Math.max(0, Math.min(secciones.length - 1, m ? +m[1] - 1 : 0));
-  if (telon) { ocupado = true; telon.abrir(() => mostrar(i0, 380, true)).then(() => { ocupado = false; if (pendiente !== null && pendiente !== actual) { const p = pendiente; pendiente = null; ir(p); } }); }
-  else mostrar(i0, 0, false); }
+  mostrar(i0, reduce ? 0 : 200, !reduce); }
 addEventListener('hashchange', () => { const h = /^#diapositiva-(\d+)$/.exec(location.hash); if (h && +h[1] - 1 !== actual) ir(+h[1] - 1); });
 }
 </script>

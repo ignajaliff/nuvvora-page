@@ -93,7 +93,7 @@ Al terminar, decí qué datos son supuestos para que se revisen antes de enviar.
 
 La plantilla anima todo sola; no hay que pedirlo en los datos. Conviene saberlo para escribir pensando en eso:
 
-- **Telón líquido**: al cambiar de diapositiva, un líquido azul de la marca con borde de metal líquido (el mismo lenguaje que el contenedor de metal líquido del sitio) cruza la pantalla. La anterior se hunde y se desenfoca debajo, y la nueva aparece cuando el líquido se retira. Al abrir el link, la portada se descubre con el mismo líquido. Se dibuja con WebGL; si el navegador no puede, entra una cortina azul simple.
+- **Cambio de diapositiva**: es minimalista, con el lenguaje de líneas finas del sitio. Una línea azul fina se dibuja de lado a lado por el medio (desde la izquierda al avanzar, desde la derecha al volver) mientras el contenido se desvanece hacia arriba. Después la nueva diapositiva se abre desde esa línea, que se parte en dos y acompaña los bordes.
 - **Títulos letra por letra**: cada letra gira desde abajo en 3D y se enfoca; las palabras con `**acento**` se resaltan después como con un marcador. Por eso el acento va en 1 a 3 palabras clave. En `frase`, las palabras se encienden una por una, como si se leyeran: con 12 a 25 palabras queda bien.
 - **Etiquetas que se descifran**: el texto en mayúsculas arranca como letras al azar y se resuelve de izquierda a derecha.
 - **Maquetas**: suben en 3D, una línea azul las "escanea" de arriba hacia abajo, un reflejo cruza la pantalla y después siguen el mouse; el celular flota. Adentro, productos, filas y tarjetas llegan en cascada, las barras crecen, las métricas cuentan desde cero y el chat muestra "escribiendo…" antes de cada respuesta.
