@@ -13,6 +13,7 @@ const config: Config = {
         ink: {
           DEFAULT: 'var(--color-text)',
           soft: 'var(--color-text-secondary)',
+          2: 'var(--color-text-2)',
         },
         surface: {
           DEFAULT: 'var(--color-bg)',
@@ -27,6 +28,16 @@ const config: Config = {
           dark: 'var(--color-brand-dark)',
           light: 'var(--color-brand-light)',
         },
+        gris: {
+          DEFAULT: 'var(--color-gris)',
+          hover: 'var(--color-gris-hover)',
+        },
+        oscuro: {
+          DEFAULT: 'var(--color-oscuro)',
+          texto: 'var(--color-oscuro-texto)',
+          'texto-2': 'var(--color-oscuro-texto-2)',
+        },
+        icono: 'var(--color-icono)',
         success: 'var(--color-success)',
         error: 'var(--color-error)',
       },
@@ -36,6 +47,7 @@ const config: Config = {
         mono: ['var(--font-mono)'],
         cita: ['var(--font-cita)'],
         rotulo: ['var(--font-rotulo)'],
+        doto: ['var(--font-doto)'],
       },
       fontSize: {
         h1: ['var(--text-h1)', { lineHeight: 'var(--leading-h1)', letterSpacing: 'var(--tracking-h1)' }],
@@ -49,6 +61,25 @@ const config: Config = {
         tag: 'var(--radius-tag)',
         btn: 'var(--radius-button)',
         card: 'var(--radius-card)',
+        'card-lg': 'var(--radius-card-lg)',
+        icono: 'var(--radius-icono)',
+        flotante: 'var(--radius-flotante)',
+      },
+      boxShadow: {
+        oscura: 'var(--sombra-oscura)',
+        luz: 'var(--sombra-luz)',
+        'luz-grande': 'var(--sombra-luz-grande)',
+        boton: 'var(--sombra-boton)',
+        flotante: 'var(--sombra-flotante)',
+        'menu-movil': 'var(--sombra-menu-movil)',
+      },
+      backgroundImage: {
+        'luz-azul': 'var(--luz-azul)',
+        'luz-azul-grande': 'var(--luz-azul-grande)',
+        oscuro: 'var(--gradiente-oscuro)',
+      },
+      letterSpacing: {
+        cifra: 'var(--tracking-cifra)',
       },
       maxWidth: {
         content: 'var(--container-max)',

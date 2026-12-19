@@ -1,9 +1,9 @@
 "use client";
 
-// Casos: tres destacados uno debajo del otro, sin marco ni separadores (información de un lado y video del
+// Casos: dos destacados uno debajo del otro, sin marco ni separadores (información de un lado y video del
 // sistema del otro, en proporción 16:9) y el resto en tarjetas chicas.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Play } from "lucide-react";
@@ -63,21 +63,6 @@ const destacados: CasoDestacado[] = [
     respaldo: { antes: "2 días", ahora: "1 hora" },
   },
   {
-    id: "rodeo",
-    empresa: "Pinturería Rodeo",
-    logo: "/images/rodeo_logo.png",
-    pais: "Argentina",
-    titulo: "Gestión completa de pinturerías",
-    sistema:
-      "Stock, precios y presupuestos de todas las sucursales en un solo lugar: los precios se actualizan en todas a la vez, el stock bajo avisa solo y cada presupuesto sale en PDF en segundos.",
-    cita: "Centralizamos stock, precios y presupuestos de todas las sucursales en una sola plataforma.",
-    persona: { nombre: "Leo Oscar Herrera", rol: "CEO & Fundador", foto: "/images/pintureria.avif" },
-    href: "/pintureria-rodeo",
-    invertido: true,
-    video: CASE_VIDEOS.rodeo,
-    respaldo: { captura: "/images/dashboardrodeo.png" },
-  },
-  {
     id: "filari",
     empresa: "Filari",
     logo: "/images/filari_logo.png",
@@ -88,12 +73,23 @@ const destacados: CasoDestacado[] = [
     cita: "Hoy gestionamos todos nuestros proyectos en un solo sistema, con control total y trazabilidad real.",
     persona: { nombre: "Rodrigo Estay", rol: "CEO & Fundador", foto: "/images/filari-photo.jpeg" },
     href: "/filari",
+    invertido: true,
     video: CASE_VIDEOS.filari,
     respaldo: { captura: "/images/dashboardfilari.png" },
   },
 ];
 
 const chicos: CasoChico[] = [
+  {
+    empresa: "Pinturería Rodeo",
+    logo: "/images/rodeo_logo.png",
+    pais: "Argentina",
+    titulo: "Gestión completa de pinturerías",
+    sistema:
+      "Stock, precios y presupuestos de todas las sucursales en un solo lugar: los precios se actualizan en todas a la vez, el stock bajo avisa solo y cada presupuesto sale en PDF en segundos.",
+    persona: { nombre: "Leo Oscar Herrera", rol: "CEO & Fundador", foto: "/images/pintureria.avif" },
+    href: "/pintureria-rodeo",
+  },
   {
     empresa: "Kristalina",
     logo: "/images/kristalina_logo.png",
@@ -145,12 +141,12 @@ function Avatar({ persona }: { persona: Persona }) {
       alt={persona.nombre}
       width={44}
       height={44}
-      className="h-11 w-11 flex-shrink-0 rounded-tag border border-line object-cover"
+      className="h-11 w-11 flex-shrink-0 rounded-icono border border-line object-cover"
     />
   ) : (
     <span
       aria-hidden="true"
-      className="etiqueta flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-tag bg-brand-light"
+      className="etiqueta flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-icono bg-gris"
     >
       {persona.nombre
         .split(" ")
@@ -207,11 +203,11 @@ function Logo({
   );
 }
 
-/** Comillas de apertura de las citas, dentro del texto: el glifo de Anton es chico, así que se escala para que
- * tenga la altura visual de las letras de la cita, sin cambiar el interlineado. */
+/** Comillas de apertura de las citas, dentro del texto, en Doto (puntos): el glifo es chico, así que se escala
+ * para que tenga la altura visual de las letras de la cita, sin cambiar el interlineado. */
 function Comillas() {
   return (
-    <span aria-hidden="true" className="relative top-[0.32em] mr-1 select-none font-cita text-[1.9em] leading-[0] text-brand">
+    <span aria-hidden="true" className="relative top-[0.32em] mr-1 select-none font-doto font-black text-[1.9em] leading-[0] text-brand">
       “
     </span>
   );
@@ -226,12 +222,55 @@ function BotonDetalle({ href, empresa }: { href: string; empresa: string }) {
   );
 }
 
+/**
+ * Video propio del sistema. Se reproduce en bucle mientras está en pantalla y se detiene al salir, para no
+ * gastar batería ni datos. Sin sonido (así el navegador lo deja arrancar solo) y sin controles: no se puede pausar,
+ * agrandar ni abrir en ventana flotante.
+ */
+function VideoEnBucle({ video, empresa, className }: { video: CaseVideo; empresa: string; className: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // React no siempre aplica `muted` al hidratar; sin esto el navegador bloquea la reproducción automática.
+    el.muted = true;
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (entrada.isIntersecting) el.play().catch(() => {});
+        else el.pause();
+      },
+      { threshold: 0.25 }
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
+  return (
+    <div className={className}>
+      <video
+        ref={ref}
+        src={video.src}
+        poster={video.poster}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        disablePictureInPicture
+        controlsList="nodownload nofullscreen noremoteplayback"
+        aria-label={`Video del sistema de ${empresa}`}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+    </div>
+  );
+}
+
 /** Espacio del video. Mientras no haya video muestra una captura del sistema o el resultado en grande. */
 function EspacioVideo({ caso, className }: { caso: CasoDestacado; className?: string }) {
   const [reproduciendo, setReproduciendo] = useState(false);
   const { video, respaldo, empresa, titulo } = caso;
   const caja = cn(
-    "relative w-full overflow-hidden border border-line bg-surface-alt",
+    "relative w-full overflow-hidden bg-gris",
     video?.orientation === "vertical" ? "aspect-[4/5]" : "aspect-video",
     // Siempre en proporción de video (16:9) para que un video rectangular entre sin recortes.
     className
@@ -247,12 +286,12 @@ function EspacioVideo({ caso, className }: { caso: CasoDestacado; className?: st
         className="object-cover object-left-top"
       />
     ) : (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink p-6 text-center font-mono text-white">
-        <p className="text-[18px] leading-none text-white/60 line-through decoration-white/40 decoration-1 md:text-[22px]">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-oscuro p-6 text-center text-white">
+        <p className="font-mono text-[18px] leading-none text-white/60 line-through decoration-white/40 decoration-1 md:text-[22px]">
           {respaldo.antes}
         </p>
         <ArrowDown className="h-5 w-5 text-white/50" aria-hidden="true" />
-        <p className="text-[48px] font-medium leading-none tracking-[-0.03em] sm:text-[60px]">{respaldo.ahora}</p>
+        <p className="cifra-doto text-[48px] sm:text-[64px]">{respaldo.ahora}</p>
       </div>
     );
 
@@ -264,21 +303,23 @@ function EspacioVideo({ caso, className }: { caso: CasoDestacado; className?: st
     );
   }
 
+  const embed = embedUrl(video.src);
+
+  // Archivo propio (en /public): se reproduce solo, en bucle, sin sonido y sin controles.
+  if (!embed) {
+    return <VideoEnBucle video={video} empresa={empresa} className={caja} />;
+  }
+
   if (reproduciendo) {
-    const embed = embedUrl(video.src);
     return (
       <div className={caja}>
-        {embed ? (
-          <iframe
-            src={embed}
-            title={`Video del sistema de ${empresa}`}
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full"
-          />
-        ) : (
-          <video src={video.src} controls autoPlay playsInline className="absolute inset-0 h-full w-full bg-ink object-contain" />
-        )}
+        <iframe
+          src={embed}
+          title={`Video del sistema de ${empresa}`}
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full"
+        />
       </div>
     );
   }
@@ -319,7 +360,7 @@ export const Casos = () => {
               <div className="flex flex-col justify-center">
                 <div className="flex items-center gap-4">
                   <Logo empresa={c.empresa} logo={c.logo} fondoOscuro={c.logoFondoOscuro} />
-                  <p className="etiqueta etiqueta--neutra">{c.pais}</p>
+                  <p className="etiqueta etiqueta--fondo etiqueta--neutra">{c.pais}</p>
                 </div>
                 <h3 className="mt-5 text-[24px] text-brand md:text-[28px]">{c.titulo}</h3>
                 <p className="mt-3 text-ink">{c.sistema}</p>
@@ -334,17 +375,25 @@ export const Casos = () => {
                   {c.href && <BotonDetalle href={c.href} empresa={c.empresa} />}
                 </div>
               </div>
-              <EspacioVideo caso={c} className={c.invertido ? "lg:order-first" : undefined} />
+              {/* En celular y tablet el video (o la captura) va arriba, a todo el ancho de la pantalla: el margen
+                  negativo y el ancho extra son exactamente el margen lateral del contenedor, así no aparece barra horizontal. */}
+              <EspacioVideo
+                caso={c}
+                className={cn(
+                  "order-first -mx-[var(--container-padding)] w-[calc(100%+2*var(--container-padding))] rounded-none lg:mx-0 lg:w-full lg:rounded-card-lg",
+                  c.invertido ? "lg:order-first" : "lg:order-none"
+                )}
+              />
             </article>
           </Reveal>
         ))}
       </div>
 
       {/* Resto de los casos */}
-      <ul className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3 md:gap-6">
+      <ul className="mt-16 grid gap-4 md:mt-24 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
         {chicos.map((c, i) => (
           <li key={c.empresa}>
-            <Reveal delay={i * 0.08} className="tarjeta flex h-full flex-col p-6 md:p-8">
+            <Reveal delay={i * 0.08} className="tarjeta tarjeta--blanca flex h-full flex-col p-6 md:p-8">
               <div className="flex items-center gap-3">
                 <Logo empresa={c.empresa} logo={c.logo} cuadrado={c.logoCuadrado} />
                 <p className="etiqueta etiqueta--neutra">{c.pais}</p>

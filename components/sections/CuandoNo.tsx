@@ -21,7 +21,7 @@ export const CuandoNo = () => {
     <Section labelledBy="cuando-no-titulo">
       <SectionTitle id="cuando-no-titulo" title="Cuándo no te conviene un sistema a medida" />
 
-      <Reveal className="tarjeta mx-auto max-w-3xl p-6 md:p-10">
+      <Reveal className="tarjeta max-w-3xl p-6 md:p-10">
         <ul className="divide-y divide-line">
           {casos.map((c) => (
             <li key={c.si} className="texto-secundario py-5 first:pt-0">

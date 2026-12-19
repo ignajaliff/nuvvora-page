@@ -34,7 +34,7 @@ export const Incluye = () => {
         }
       />
 
-      <ul className="flex flex-wrap justify-center gap-4">
+      <ul className="flex flex-wrap gap-4">
         {incluye.map(({ icon, texto }, i) => (
           <li key={texto} className="w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)]">
             <Reveal delay={i * 0.04} className="tarjeta flex h-full items-center gap-4 p-5 md:p-6">

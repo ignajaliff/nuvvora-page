@@ -38,7 +38,7 @@ export const ComoFunciona = () => {
                 className="absolute -bottom-4 left-5 top-10 w-px -translate-x-1/2 bg-line-strong xl:bottom-auto xl:left-10 xl:top-5 xl:h-px xl:w-[calc(100%-1rem)] xl:translate-x-0"
               />
             )}
-            <span className="etiqueta relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-tag bg-brand-light">
+            <span className="cifra-doto relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-tag bg-oscuro text-[15px] text-white">
               {String(i + 1).padStart(2, "0")}
             </span>
             <Reveal delay={i * 0.06} className="tarjeta flex-1 p-6">
@@ -49,7 +49,7 @@ export const ComoFunciona = () => {
         ))}
       </ol>
 
-      <p className="texto-chico texto-secundario mx-auto mt-8 max-w-measure text-center md:mt-10">
+      <p className="texto-chico texto-secundario mt-8 max-w-measure md:mt-10">
         De tu parte: una hora para la demo y una hora con tu equipo después de la entrega.
       </p>
     </Section>

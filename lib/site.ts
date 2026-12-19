@@ -26,11 +26,7 @@ export type CaseVideo = {
 };
 
 // Mientras un video esté en null, la tarjeta muestra la imagen fija con el resultado.
-export const CASE_VIDEOS: Record<"aconcagua" | "rodeo" | "filari", CaseVideo | null> = {
-  // [COMPLETAR: archivo o enlace del video de Aconcagua]
-  aconcagua: null,
-  // [COMPLETAR: archivo o enlace del video de Pinturería Rodeo]
-  rodeo: null,
-  // [COMPLETAR: archivo o enlace del video de Filari]
-  filari: null,
+export const CASE_VIDEOS: Record<"aconcagua" | "filari", CaseVideo | null> = {
+  aconcagua: { src: "/videos/aconcagua.mp4", orientation: "horizontal", poster: "/videos/aconcagua-portada.jpg" },
+  filari: { src: "/videos/filari.mp4", orientation: "horizontal", poster: "/videos/filari-portada.jpg" },
 };

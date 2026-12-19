@@ -31,7 +31,7 @@ export function Section({
 
 export function SectionTitle({ id, title, className }: { id?: string; title: ReactNode; className?: string }) {
   return (
-    <Reveal className={cn("mx-auto mb-10 max-w-3xl text-center md:mb-14", className)}>
+    <Reveal className={cn("mb-10 max-w-3xl md:mb-14", className)}>
       <h2 id={id}>{title}</h2>
     </Reveal>
   );
@@ -59,7 +59,7 @@ export function Reveal({
   );
 }
 
-/** Ícono en una caja con el fondo claro de la marca. */
+/** Ícono azul en una caja blanca. */
 export function IconoCaja({
   icon: Icon,
   className,
@@ -81,15 +81,19 @@ export function Tilde({ className }: { className?: string }) {
 
 // Los nombres van completos para que Tailwind no descarte estas clases al compilar.
 const tamanos = { chico: "boton--chico", grande: "boton--grande" } as const;
+const variantes = { principal: "boton--principal", luz: "boton--luz", azul: "boton--azul" } as const;
 
-/** Botón principal: siempre abre el WhatsApp configurado en lib/site.ts. */
+/** Botón principal: siempre abre el WhatsApp configurado en lib/site.ts.
+    `variante`: oscuro (por defecto), luz azul (cabecera) o azul sólido (cierre). */
 export function WhatsAppButton({
   children,
   size,
+  variante = "principal",
   className,
 }: {
   children: ReactNode;
   size?: "chico" | "grande";
+  variante?: "principal" | "luz" | "azul";
   className?: string;
 }) {
   return (
@@ -97,7 +101,7 @@ export function WhatsAppButton({
       href={WHATSAPP_DEMO_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("boton boton--principal", size && tamanos[size], className)}
+      className={cn("boton", variantes[variante], size && tamanos[size], className)}
     >
       {children}
     </a>

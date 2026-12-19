@@ -46,13 +46,14 @@ export const Preguntas = () => {
 
   return (
     <Section id="preguntas" alt labelledBy="preguntas-titulo">
-      <SectionTitle id="preguntas-titulo" title="Preguntas frecuentes" />
+      {/* Sección centrada: título y lista (una de las dos excepciones; el resto de los títulos va a la izquierda). */}
+      <SectionTitle id="preguntas-titulo" title="Preguntas frecuentes" className="mx-auto text-center" />
 
       <Reveal className="mx-auto grid max-w-3xl gap-3">
         {preguntas.map((item, i) => {
           const activa = abierta === i;
           return (
-            <div key={item.p} className="tarjeta">
+            <div key={item.p} className="tarjeta bg-surface">
               <h3>
                 <button
                   type="button"
@@ -66,7 +67,7 @@ export const Preguntas = () => {
                   <span
                     className={cn(
                       "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-tag border transition-colors duration-200",
-                      activa ? "border-brand bg-brand text-white" : "border-line-strong text-ink"
+                      activa ? "border-oscuro bg-oscuro text-white" : "border-line-strong text-ink"
                     )}
                   >
                     <Plus

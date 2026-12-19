@@ -63,6 +63,7 @@ html {
     font-size: var(--text-body);
     font-weight: var(--weight-body);
     line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -148,15 +149,15 @@ html {
     color: var(--color-text);
   }
 
-  /* Etiqueta: IBM Plex Mono, mayúsculas, color de marca */
+  /* Etiqueta: Geist 12 px, sin mayúsculas */
   .etiqueta {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--text-label);
     font-weight: 500;
     line-height: 1.5;
     letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-brand);
+    text-transform: none;
+    color: var(--color-text-2);
   }
 
   .etiqueta--neutra {
@@ -166,22 +167,52 @@ html {
   .etiqueta--fondo {
     display: inline-flex;
     align-items: center;
-    padding: 4px 8px;
+    padding: 4px 10px;
     border-radius: var(--radius-tag);
-    background: var(--color-brand-light);
+    background: var(--color-gris);
   }
 
-  /* Cifras y precios: IBM Plex Mono */
+  /* Chip con punto azul: la etiqueta de la cabecera */
+  .etiqueta--chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: var(--radius-tag);
+    background: var(--color-gris);
+    color: var(--color-text-2);
+  }
+
+  .etiqueta--chip::before {
+    content: "";
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-brand);
+  }
+
+  /* Montos y precios: Geist liviano */
   .cifra {
-    font-family: var(--font-mono);
-    font-weight: 500;
+    font-family: var(--font-body);
+    font-weight: var(--weight-cifra);
     line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-cifra);
+    font-variant-numeric: tabular-nums;
     color: var(--color-text);
   }
 
+  /* Cifras destacadas (el 5 de la factura, "1 hora", los pasos 01-04): Doto, tipografía de puntos */
+  .cifra-doto {
+    font-family: var(--font-doto);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
   .enlace {
-    color: var(--color-brand-dark);
+    color: var(--color-brand);
     font-weight: var(--weight-emphasis);
     text-decoration: underline;
     text-decoration-color: transparent;
@@ -194,10 +225,50 @@ html {
   }
 
   /* ---------- Tarjetas ---------- */
+  /* Gris sin borde: el borde transparente reserva el lugar para las variantes que sí lo llevan */
   .tarjeta {
-    background: var(--color-bg);
-    border: var(--border-width) solid var(--color-border);
+    background: var(--color-gris);
+    border: var(--border-width) solid transparent;
     border-radius: var(--radius-card);
+  }
+
+  .tarjeta--blanca {
+    background: var(--color-bg);
+    border-color: var(--color-border-strong);
+  }
+
+  /* Tarjeta con relleno de blanco a gris y borde en degradé, del gris del texto secundario al azul del botón
+     del hero. El relleno se pinta hasta el borde (padding-box) y el degradé debajo (border-box): como el borde
+     es transparente, se ve el degradé. El ancho y el radio del borde se ponen en cada uso. */
+  .tarjeta--degradado {
+    border-color: transparent;
+    background:
+      linear-gradient(to bottom right, var(--color-bg), var(--color-gris)) padding-box,
+      linear-gradient(to bottom right, var(--color-text-secondary), var(--color-brand)) border-box;
+  }
+
+  .tarjeta--degradado:hover {
+    background:
+      linear-gradient(to bottom right, var(--color-bg), var(--color-gris-hover)) padding-box,
+      linear-gradient(to bottom right, var(--color-text-secondary), var(--color-brand)) border-box;
+  }
+
+  /* Oscura: redefine los colores de texto y línea, así lo que va adentro se ve bien sin tocar cada pieza */
+  .tarjeta--oscura {
+    --color-text: var(--color-oscuro-texto);
+    --color-text-secondary: var(--color-oscuro-texto-2);
+    --color-border: var(--color-oscuro-linea);
+    background: var(--gradiente-oscuro);
+    border-color: transparent;
+    border-radius: var(--radius-card-lg);
+    box-shadow: var(--sombra-oscura);
+    color: var(--color-oscuro-texto);
+  }
+
+  /* :where() deja la especificidad baja, así una clase utilitaria (bg-brand en "Recomendado") la pisa */
+  .tarjeta--oscura :where(.etiqueta--fondo) {
+    background: rgb(255 255 255 / 0.06);
+    color: #d4d4d8;
   }
 
   .icono-caja {
@@ -207,9 +278,9 @@ html {
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: var(--radius-tag);
-    background: var(--color-brand-light);
-    color: var(--color-brand-dark);
+    border-radius: var(--radius-icono);
+    background: var(--color-bg);
+    color: var(--color-brand);
   }
 
   /* ---------- Botones ---------- */
@@ -226,27 +297,51 @@ html {
     font-size: 16px;
     font-weight: var(--weight-button);
     line-height: 1.25;
+    letter-spacing: var(--tracking-body);
     text-align: center;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 
   .boton--principal {
-    background: var(--color-brand);
+    background: var(--color-oscuro);
     color: var(--color-on-brand);
+    box-shadow: var(--sombra-boton);
   }
 
   .boton--principal:hover {
-    background: var(--color-brand-dark);
+    background: #000;
   }
 
   .boton--secundario {
-    background: var(--color-bg);
-    border-color: var(--color-border-strong);
+    background: var(--color-gris);
+    border-color: transparent;
     color: var(--color-text);
   }
 
   .boton--secundario:hover {
-    border-color: var(--color-text);
+    border-color: var(--color-border-strong);
+  }
+
+  /* Luz azul: el botón principal de la cabecera */
+  .boton--luz {
+    background: var(--luz-azul);
+    color: #fff;
+    box-shadow: var(--sombra-luz);
+  }
+
+  .boton--luz:hover {
+    background: var(--luz-azul-hover);
+  }
+
+  /* Azul sólido: solo el cierre, que va sobre la tarjeta oscura */
+  .boton--azul {
+    background: var(--color-brand);
+    color: #fff;
+    box-shadow: 0 12px 24px -12px rgb(21 110 255 / 0.9);
+  }
+
+  .boton--azul:hover {
+    background: var(--color-brand-dark);
   }
 
   .boton--chico {

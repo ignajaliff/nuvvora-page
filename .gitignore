@@ -34,3 +34,6 @@ next-env.d.ts
 
 # large files
 nodejs.pkg
+
+# cloudflare
+.wrangler
