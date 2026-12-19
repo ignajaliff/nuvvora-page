@@ -134,7 +134,8 @@
         "claro",
         "alterno",
         "oscuro",
-        "marca"
+        "marca",
+        "cliente"
       ]
     },
     "texto_lista": {

@@ -42,11 +42,13 @@ Para los colores, el `primario` es el del logo o la marca. El `fondo` casi nunca
 
 ## Diapositivas
 
-Todas aceptan `fondo?`: `claro`, `alterno` (gris muy claro), `oscuro` o `marca` (azul Nuvvora). Cada tipo tiene su fondo por defecto, que suele ser el correcto.
+Todas aceptan `fondo?`: `claro`, `alterno` (gris muy claro), `oscuro`, `marca` (azul Nuvvora) o `cliente` (el color `primario` del cliente). Cada tipo tiene su fondo por defecto, que suele ser el correcto. Todos los fondos son lisos.
+
+Los colores van mitad y mitad: el marco de la presentación (barra, progreso, flechas, transición y la diapositiva de cierre) es azul Nuvvora, y el contenido (etiquetas, palabras destacadas, tildes, números y la diapositiva de frase) usa el `primario` del cliente. Si el primario es muy claro para leerse sobre blanco, la plantilla lo oscurece sola para el texto. Sin `colores.primario`, todo queda en azul Nuvvora.
 
 ### `portada`
 `titulo`, `etiqueta?` (por defecto "Propuesta para {cliente}"), `subtitulo?`, `maqueta?`, `mostrar_logo_cliente?`.
-- `maqueta` lleva los mismos campos que una diapositiva `maqueta` (`dispositivo`, `pantalla`, etc.). Con maqueta, el título va a la izquierda y el producto a la derecha. Sin maqueta, el título va solo, grande, sobre un fondo de líneas guía verticales finas.
+- `maqueta` lleva los mismos campos que una diapositiva `maqueta` (`dispositivo`, `pantalla`, etc.). Con maqueta, el título va a la izquierda y el producto a la derecha. Sin maqueta, el título va solo, grande, sobre fondo liso.
 - Título de hasta unas 8 palabras.
 
 ### `maqueta`
@@ -67,7 +69,7 @@ Una pantalla del producto con su explicación al lado. Es la diapositiva princip
 `titulo`, `items` (de 2 a 6, cada uno con `titulo` y `texto?`), `etiqueta?`, `texto?`. Va bien para "Qué incluye" o "Cómo trabajamos". Cuatro ítems se ven en una fila en pantallas anchas.
 
 ### `frase`
-Una sola idea fuerte, centrada, sobre fondo oscuro. `titulo`, `etiqueta?`, `texto?`. Va bien para el contraste "hoy / con el sistema" o para separar dos partes. Usá una por presentación como mucho.
+Una sola idea fuerte, centrada, sobre el color del cliente (u oscuro si no hay `colores.primario`). `titulo`, `etiqueta?`, `texto?`. Va bien para el contraste "hoy / con el sistema" o para separar dos partes. Usá una por presentación como mucho.
 
 ### `cierre`
 `titulo`, `texto?`, `pasos?` (de 2 a 4 próximos pasos), `boton?` (texto del botón de WhatsApp, por defecto "Hablemos por WhatsApp"), `etiqueta?`. Va sobre fondo azul. El botón usa `presentacion.contacto`. Si falta `whatsapp`, el botón no aparece.

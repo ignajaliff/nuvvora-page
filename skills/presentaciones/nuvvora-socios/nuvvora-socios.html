@@ -42,9 +42,9 @@ h1,h2,h3{font-weight:600;text-wrap:balance}
 img{display:block;max-width:100%}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.etiqueta{font-size:12px;font-weight:500;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.etiqueta{font-size:12px;font-weight:500;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--cli-texto,var(--brand))}
 @media(min-width:768px){.etiqueta{font-size:13px}}
-.acento{color:var(--brand)}
+.acento{color:var(--cli-texto,var(--brand))}
 .boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border:1px solid transparent;border-radius:var(--radius-btn);font-weight:600;font-size:16px;line-height:1.25;text-decoration:none;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
 .boton--principal{background:var(--brand);color:#fff}
 .boton--principal:hover{background:var(--brand-dark)}
@@ -94,13 +94,19 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 .diapo[data-fondo=oscuro]{background:var(--ink);color:#fff}
 .diapo[data-fondo=marca]{background:var(--brand);color:#fff}
 .diapo[data-fondo=oscuro] h1,.diapo[data-fondo=oscuro] h2,.diapo[data-fondo=oscuro] h3,.diapo[data-fondo=marca] h1,.diapo[data-fondo=marca] h2,.diapo[data-fondo=marca] h3{color:#fff}
-.diapo[data-fondo=oscuro] .etiqueta{color:#7fb3ff}
+.diapo[data-fondo=oscuro] .etiqueta{color:var(--cli-claro,#7fb3ff)}
 .diapo[data-fondo=marca] .etiqueta{color:rgb(255 255 255 / .8)}
-.diapo[data-fondo=oscuro] .acento{color:#7fb3ff}
+.diapo[data-fondo=oscuro] .acento{color:var(--cli-claro,#7fb3ff)}
+/* Fondo "cliente": el color principal del cliente, con el texto que mejor se lee encima. */
+.diapo[data-fondo=cliente]{background:var(--cli,var(--brand));color:var(--cli-sobre,#fff)}
+.diapo[data-fondo=cliente] h1,.diapo[data-fondo=cliente] h2,.diapo[data-fondo=cliente] h3,.diapo[data-fondo=cliente] .acento{color:var(--cli-sobre,#fff)}
+.diapo[data-fondo=cliente] .etiqueta,.diapo[data-fondo=cliente] .secundario{color:color-mix(in srgb,var(--cli-sobre,#fff) 75%,transparent)}
+.diapo[data-fondo=cliente] .w.acento{background-image:linear-gradient(color-mix(in srgb,var(--cli-sobre,#fff) 22%,transparent),color-mix(in srgb,var(--cli-sobre,#fff) 22%,transparent))}
+.diapo[data-fondo=cliente] .fantasma{-webkit-text-stroke-color:color-mix(in srgb,var(--cli-sobre,#fff) 18%,transparent)}
 .diapo[data-fondo=marca] .acento{color:#fff}
 .diapo[data-fondo=oscuro] .secundario,.diapo[data-fondo=marca] .secundario{color:rgb(255 255 255 / .75)}
 .secundario{color:var(--ink-soft)}
-/* Fondo de líneas guía (la clase sigue llamándose "cuadricula" para no cambiar los datos): pocas líneas verticales finas que marcan columnas, sin cuadrados. Se esfuman arriba y abajo. */
+/* Fondos lisos: la opción "cuadricula" de los datos se acepta pero ya no dibuja nada. */
 
 
 /* Títulos: escala de presentación, más grande que la del sitio. */
@@ -136,14 +142,6 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 
 .diapo.se-va .dentro,.diapo.se-va .fantasma{opacity:0;transform:translateY(-14px);filter:blur(3px);transition:opacity .38s ease,transform .5s cubic-bezier(.4,0,.2,1),filter .38s ease}
 
-.diapo.cuadricula::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:var(--pad);right:var(--pad);pointer-events:none;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%);border-right:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);transform:scaleY(0);transform-origin:50% 0;transition:transform 1.6s cubic-bezier(.65,0,.35,1);transition-delay:var(--base,0ms)}
-.diapo.cuadricula.vista::before{transform:none}
-.diapo.cuadricula[data-fondo=oscuro]::before,.diapo.cuadricula[data-fondo=marca]::before{background:repeating-linear-gradient(90deg,rgb(255 255 255 / .08) 0 1px,transparent 1px 25%);border-right-color:rgb(255 255 255 / .08)}
-/* Luz que se desplaza despacio sobre los fondos azul y oscuro. */
-.diapo[data-fondo=marca]::after,.diapo[data-fondo=oscuro]::after{content:"";position:absolute;z-index:0;inset:-30%;pointer-events:none;background:radial-gradient(closest-side,rgb(255 255 255 / .16),transparent) 20% 30%/55% 55% no-repeat,radial-gradient(closest-side,rgb(127 179 255 / .22),transparent) 80% 75%/60% 60% no-repeat;filter:blur(30px);opacity:0;transition:opacity 1.5s}
-.diapo[data-fondo=oscuro]::after{background:radial-gradient(closest-side,rgb(2 110 255 / .3),transparent) 25% 30%/55% 55% no-repeat,radial-gradient(closest-side,rgb(2 110 255 / .18),transparent) 80% 75%/60% 60% no-repeat}
-.diapo.vista[data-fondo=marca]::after,.diapo.vista[data-fondo=oscuro]::after{opacity:1;animation:aurora 16s ease-in-out infinite alternate}
-@keyframes aurora{50%{transform:translate(6%,-4%) rotate(8deg)}100%{transform:translate(-5%,5%) rotate(-6deg)}}
 
 /* Dispositivos: suben en 3D y se "escanean" de arriba hacia abajo con una línea azul; después siguen el mouse. */
 .disp-caja{perspective:1800px}
@@ -152,7 +150,7 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 .disp-escala{position:relative;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .diapo.vista .disp-escala{animation:escaneo 1.5s cubic-bezier(.65,0,.35,1) backwards;animation-delay:calc(var(--base,0ms) + 200ms)}
 @keyframes escaneo{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
-.disp-escala>.scan{position:absolute;z-index:3;left:-2%;right:-2%;top:0;height:2px;background:var(--brand);box-shadow:0 0 24px 4px rgb(2 110 255 / .55),0 0 80px 10px rgb(2 110 255 / .25);pointer-events:none;opacity:0}
+.disp-escala>.scan{position:absolute;z-index:3;left:-2%;right:-2%;top:0;height:2px;background:var(--cli,var(--brand));box-shadow:0 0 24px 4px color-mix(in srgb,var(--cli,var(--brand)) 55%,transparent),0 0 80px 10px color-mix(in srgb,var(--cli,var(--brand)) 25%,transparent);pointer-events:none;opacity:0}
 .diapo.vista .disp-escala>.scan{animation:scan 1.5s cubic-bezier(.65,0,.35,1) both;animation-delay:calc(var(--base,0ms) + 200ms)}
 @keyframes scan{0%{top:0;opacity:1}92%{opacity:1}100%{top:100%;opacity:0}}
 /* Reflejo que cruza la pantalla una vez terminado el escaneo. */
@@ -191,12 +189,12 @@ body[data-fondo=oscuro] .pie .ayuda,body[data-fondo=marca] .pie .ayuda{color:rgb
 .l-puntos .items li::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:currentColor;opacity:.9;transform:scaleX(0);transform-origin:0 50%;transition:transform 1.3s cubic-bezier(.65,0,.35,1),background-color .3s,height .3s;transition-delay:calc(var(--base,0ms) + 250ms + var(--d,0) * 120ms),0s,0s}
 .diapo.vista .l-puntos .items li::before{transform:none}
 .diapo[data-fondo=oscuro] .l-puntos .items li::before,.diapo[data-fondo=marca] .l-puntos .items li::before{opacity:.5}
-.l-puntos .items li::after{content:"";position:absolute;inset:-14px -16px;z-index:-1;background:radial-gradient(240px circle at var(--lx,50%) var(--ly,0),rgb(2 110 255 / .09),transparent 70%);opacity:0;transition:opacity .3s}
-.l-puntos .items li:hover::before{background:var(--brand);height:2px;opacity:1}
+.l-puntos .items li::after{content:"";position:absolute;inset:-14px -16px;z-index:-1;background:radial-gradient(240px circle at var(--lx,50%) var(--ly,0),color-mix(in srgb,var(--cli,var(--brand)) 9%,transparent),transparent 70%);opacity:0;transition:opacity .3s}
+.l-puntos .items li:hover::before{background:var(--cli,var(--brand));height:2px;opacity:1}
 .l-puntos .items li:hover::after{opacity:1}
 .l-puntos .items li:hover{transform:translateY(-4px)}
 .l-puntos .items .n{display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1),color .3s}
-.l-puntos .items li:hover .n{transform:translateX(6px);color:var(--brand)}
+.l-puntos .items li:hover .n{transform:translateX(6px);color:var(--cli-texto,var(--brand))}
 
 .diapo.vista .l-cierre .boton--principal{animation:latido 2.6s ease-out infinite;animation-delay:calc(var(--base,0ms) + 2200ms)}
 @keyframes latido{0%{box-shadow:0 0 0 0 rgb(255 255 255 / .6)}70%,100%{box-shadow:0 0 0 22px rgb(255 255 255 / 0)}}
@@ -230,11 +228,10 @@ body.en-general .barra,body.en-general .pie,body.en-general .progreso{opacity:0;
 
 /* Quien pidió menos movimiento en su sistema ve todo quieto y el cambio de diapositiva es directo. */
 @media(prefers-reduced-motion:reduce){
-  .diapo.cuadricula::before{transform:none;transition:none}
   [data-a],.c,.disp-caja[data-a=disp],.tel-ambos .celular,.l-puntos .items li::before,.fantasma{transition:none!important;opacity:1!important;transform:none!important;filter:none!important}
   .fantasma{opacity:.55!important}
   .w.acento{background-size:100% .32em;transition:none}
-  .m-anim,.m-barras .b i,.flota,.diapo,.diapo::after,.disp-escala,.disp-escala>.scan,.disp-escala>.reflejo::before,.l-cierre .boton--principal,.barra .numero .rueda{animation:none!important}
+  .m-anim,.m-barras .b i,.flota,.diapo,.disp-escala,.disp-escala>.scan,.disp-escala>.reflejo::before,.l-cierre .boton--principal,.barra .numero .rueda{animation:none!important}
   .m-anim{opacity:1}
   .m-barras .b i{transform:none}
   .m-escribiendo,.disp-escala>.scan{display:none}
@@ -256,7 +253,7 @@ body.en-general .barra,body.en-general .pie,body.en-general .progreso{opacity:0;
 .l-maqueta .bajada{margin-top:18px}
 .puntitos{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
 .puntitos li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;font-size:16px;line-height:1.5}
-.puntitos li svg{width:20px;height:20px;margin-top:2px;color:var(--brand)}
+.puntitos li svg{width:20px;height:20px;margin-top:2px;color:var(--cli-texto,var(--brand))}
 .diapo[data-fondo=oscuro] .puntitos li svg,.diapo[data-fondo=marca] .puntitos li svg{color:#fff}
 .puntitos b{font-weight:600}
 @media(min-width:960px){
@@ -275,7 +272,7 @@ body.en-general .barra,body.en-general .pie,body.en-general .progreso{opacity:0;
 @media(min-width:1100px){.l-puntos .items.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.l-puntos .items.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .l-puntos .items li{border-top:1px solid var(--ink);padding-top:18px}
 .diapo[data-fondo=oscuro] .l-puntos .items li,.diapo[data-fondo=marca] .l-puntos .items li{border-color:rgb(255 255 255 / .5)}
-.l-puntos .items .n{font-size:13px;font-weight:500;color:var(--brand);font-variant-numeric:tabular-nums}
+.l-puntos .items .n{font-size:13px;font-weight:500;color:var(--cli-texto,var(--brand));font-variant-numeric:tabular-nums}
 .diapo[data-fondo=oscuro] .l-puntos .items .n,.diapo[data-fondo=marca] .l-puntos .items .n{color:rgb(255 255 255 / .7)}
 .l-puntos .items h3{font-size:clamp(19px,1.6vw,23px);line-height:1.25;letter-spacing:-.02em;margin:10px 0 8px}
 .l-puntos .items p{font-size:16px;line-height:1.55}
@@ -735,6 +732,18 @@ const vars = {
   '--c-titulos': `'${C.tipografia_titulos || C.tipografia || 'Inter'}', system-ui, sans-serif`
 };
 for (const k in vars) raiz.setProperty(k, vars[k]);
+/* Mitad Nuvvora, mitad cliente: el marco (barra, progreso, flechas, transición y cierre) va en azul Nuvvora,
+   y el contenido (etiquetas, palabras destacadas, tildes, números, la diapositiva de frase) va en el color del cliente.
+   Si el color del cliente es muy claro para texto sobre blanco, se oscurece para que se lea. */
+let sobreCliBlanco = true;
+if (col.primario) {
+  const l = lum(pri);
+  sobreCliBlanco = (col.sobre_primario || (l > .45 ? '#141a21' : '#ffffff')).toLowerCase() !== '#141a21';
+  raiz.setProperty('--cli', pri);
+  raiz.setProperty('--cli-sobre', vars['--c-sobre-pri']);
+  raiz.setProperty('--cli-texto', l > .3 ? `color-mix(in srgb, ${pri} 62%, #141a21)` : pri);
+  raiz.setProperty('--cli-claro', l < .12 ? `color-mix(in srgb, ${pri} 45%, #ffffff)` : pri);
+}
 /* Letras del cliente desde Google Fonts, si las indica. */
 const familias = [...new Set([C.tipografia, C.tipografia_titulos].filter(f => f && f !== 'Inter'))];
 if (familias.length) {
@@ -894,7 +903,7 @@ const caja = (m, d = 2) => { const x = dispositivo(m); return `<div class="disp-
 /* ---------- diapositivas ---------- */
 const etq = t => t ? `<p class="etiqueta" data-a>${fmt(t)}</p>` : '';
 const DIAPOS = {
-  portada: d => ({ fondo: 'claro', cuadricula: true, html: `
+  portada: d => ({ fondo: 'claro', html: `
     <div class="l-portada${d.maqueta ? ' con-maqueta' : ''}">
       <div>
         ${C.logo && d.mostrar_logo_cliente !== false ? `<div class="cliente-logo" data-a><img src="${esc(C.logo)}" alt="${esc(C.nombre)}"></div>` : ''}
@@ -919,14 +928,14 @@ const DIAPOS = {
       </div>
       ${caja(d, 2)}
     </div>` }),
-  puntos: d => ({ fondo: 'claro', cuadricula: true, html: `
+  puntos: d => ({ fondo: 'claro', html: `
     <div class="l-puntos">
       ${etq(d.etiqueta)}
       <h2 class="t-grande" style="max-width:900px">${tit(d.titulo)}</h2>
       ${d.texto ? `<p class="bajada secundario" data-a style="--d:2;margin-top:18px">${fmt(d.texto)}</p>` : ''}
       <ul class="items n${Math.min(4, lista(d.items).length)}">${lista(d.items).map((it, i) => `<li data-a style="--d:${i + 2}"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${fmt(it.titulo)}</h3>${it.texto ? `<p class="secundario">${fmt(it.texto)}</p>` : ''}</li>`).join('')}</ul>
     </div>` }),
-  frase: d => ({ fondo: 'oscuro', cuadricula: true, html: `
+  frase: d => ({ fondo: col.primario ? 'cliente' : 'oscuro', html: `
     <div class="l-frase">
       ${etq(d.etiqueta)}
       <h2 class="t-grande">${tit(d.titulo)}</h2>
@@ -1062,7 +1071,7 @@ const reiniciar = sec => { sec.classList.remove(...CLASES); sec.style.transform 
 const entrar = sec => { descifrar(sec); contar(sec); recorrer(sec); };
 function marcar(i) {
   actual = i; const sec = secciones[i];
-  document.body.dataset.fondo = sec.dataset.fondo;
+  document.body.dataset.fondo = sec.dataset.fondo === 'cliente' ? (sobreCliBlanco ? 'marca' : 'claro') : sec.dataset.fondo;
   numero.innerHTML = `<span class="rueda">${String(i + 1).padStart(2, '0')}</span>&nbsp;/&nbsp;${String(secciones.length).padStart(2, '0')}`;
   barra.style.width = ((i + 1) / secciones.length * 100) + '%';
   [...puntosNav.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
