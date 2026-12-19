@@ -76,7 +76,7 @@ Saca una captura de cada diapositiva en compu (1440 × 900) y en celular (390 ×
 - que no haya textos cortados ni encimados;
 - que las maquetas tengan datos creíbles;
 - que el color del cliente se lea bien sobre su fondo;
-- que ninguna diapositiva tenga tanto texto que haya que bajar en la compu.
+- que ninguna diapositiva tenga demasiado texto: no hay scroll en ninguna pantalla, y si algo no entra la plantilla lo achica para que entre (con mucho texto queda chico, sobre todo en el celular).
 
 Si Playwright no está, abrí el HTML en el navegador.
 
@@ -98,7 +98,8 @@ La plantilla anima todo sola; no hay que pedirlo en los datos. Conviene saberlo 
 - **Etiquetas que se descifran**: el texto en mayúsculas arranca como letras al azar y se resuelve de izquierda a derecha.
 - **Maquetas**: suben en 3D, una línea azul las "escanea" de arriba hacia abajo, un reflejo cruza la pantalla y después siguen el mouse; el celular flota. Adentro, productos, filas y tarjetas llegan en cascada, las barras crecen, las métricas cuentan desde cero y el chat muestra "escribiendo…" antes de cada respuesta.
 - **Colores mitad y mitad**: el marco (barra, progreso, flechas, transición y cierre) es azul Nuvvora; el contenido (etiquetas, palabras destacadas, tildes, números y la diapositiva de frase, que va sobre el color del cliente) usa `cliente.colores.primario`. Por eso conviene cargar bien el primario del cliente.
-- **Profundidad**: un número gigante de la diapositiva (solo contorno) y el texto se mueven con el mouse; todos los fondos son lisos.
+- **Profundidad**: el número de la diapositiva va chico y tenue abajo a la derecha (solo contorno, secundario) y se mueve apenas con el mouse; todos los fondos son lisos.
+- **Sin scroll**: ninguna diapositiva ni pantalla de maqueta se puede bajar, ni en el celular ni en la compu. Si el contenido no entra, se achica solo (`encajar()`); la rueda y el deslizar siempre cambian de diapositiva.
 - **Vista general**: con la tecla G, Esc o el botón de la grilla, el mazo se aleja y muestra todas las diapositivas; al elegir una, se acerca hasta llenar la pantalla. Sirve para saltar a una parte en una reunión.
 - Al volver a una diapositiva, todo se repite. Quien tiene activado "reducir movimiento" ve todo quieto y el cambio es directo; al imprimir sale todo visible.
 
