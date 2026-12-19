@@ -46,7 +46,7 @@ Todas aceptan `fondo?`: `claro`, `alterno` (gris muy claro), `oscuro` o `marca` 
 
 ### `portada`
 `titulo`, `etiqueta?` (por defecto "Propuesta para {cliente}"), `subtitulo?`, `maqueta?`, `mostrar_logo_cliente?`.
-- `maqueta` lleva los mismos campos que una diapositiva `maqueta` (`dispositivo`, `pantalla`, etc.). Con maqueta, el título va a la izquierda y el producto a la derecha. Sin maqueta, el título va solo, grande, sobre una cuadrícula fina.
+- `maqueta` lleva los mismos campos que una diapositiva `maqueta` (`dispositivo`, `pantalla`, etc.). Con maqueta, el título va a la izquierda y el producto a la derecha. Sin maqueta, el título va solo, grande, sobre un fondo de líneas guía verticales finas.
 - Título de hasta unas 8 palabras.
 
 ### `maqueta`

@@ -97,7 +97,7 @@ La plantilla anima todo sola; no hay que pedirlo en los datos. Conviene saberlo 
 - **Títulos letra por letra**: cada letra gira desde abajo en 3D y se enfoca; las palabras con `**acento**` se resaltan después como con un marcador. Por eso el acento va en 1 a 3 palabras clave. En `frase`, las palabras se encienden una por una, como si se leyeran: con 12 a 25 palabras queda bien.
 - **Etiquetas que se descifran**: el texto en mayúsculas arranca como letras al azar y se resuelve de izquierda a derecha.
 - **Maquetas**: suben en 3D, una línea azul las "escanea" de arriba hacia abajo, un reflejo cruza la pantalla y después siguen el mouse; el celular flota. Adentro, productos, filas y tarjetas llegan en cascada, las barras crecen, las métricas cuentan desde cero y el chat muestra "escribiendo…" antes de cada respuesta.
-- **Profundidad**: un número gigante de la diapositiva (solo contorno) y el texto se mueven con el mouse; la cuadrícula del fondo se enciende en azul cerca del cursor; los fondos azul y oscuro tienen una luz que se desplaza despacio.
+- **Profundidad**: un número gigante de la diapositiva (solo contorno) y el texto se mueven con el mouse; portada, puntos y frase llevan de fondo unas pocas líneas verticales finas que marcan columnas y se dibujan al entrar; los fondos azul y oscuro tienen una luz que se desplaza despacio.
 - **Vista general**: con la tecla G, Esc o el botón de la grilla, el mazo se aleja y muestra todas las diapositivas; al elegir una, se acerca hasta llenar la pantalla. Sirve para saltar a una parte en una reunión.
 - Al volver a una diapositiva, todo se repite. Quien tiene activado "reducir movimiento" ve todo quieto y el cambio es directo; al imprimir sale todo visible.
 
