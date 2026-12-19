@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Espacio de prueba del rediseño en Cloudflare Workers (2026-12-10). NO tiene dominio propio:
+  // nuvvora.com no sale de acá. No agregar "routes" con nuvvora.com sin revisar antes qué páginas tiene
+  // producción que este repo no tiene (por ejemplo /aconcagua y /lash-house).
+  "name": "nuvvora-page",
+  // Fecha del primer deploy. No cambiarla después sin leer el changelog de Workers.
+  "compatibility_date": "2026-12-10",
+  // La única URL pública es la de workers.dev (nuvvora-page.<subdominio>.workers.dev).
+  "workers_dev": true,
+  "preview_urls": true,
+  // El único código es worker/videos.js, y corre solo para /videos/* (run_worker_first): responde por tramos
+  // para que los videos se reproduzcan en iPhone. Todo lo demás se sirve directo desde out/ (npm run build),
+  // sin ejecutar código ni facturar por request.
+  "main": "./worker/videos.js",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/videos/*"],
+    // Una URL que no existe responde 404 con la página 404.html que genera Next.
+    "not_found_handling": "404-page",
+    // /filari sirve filari.html.
+    "html_handling": "auto-trailing-slash"
+  }
+}
